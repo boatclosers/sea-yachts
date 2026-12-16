@@ -4,7 +4,7 @@
 
 ## Services
 
-- [Yacht closing and escrow for private sales](https://seayachts.net/closing): for a buyer and seller who already agreed on a price. Sea Yachts holds the money in its escrow trust account, checks title and liens, pays off any loan, prepares the paperwork and closes for both sides as a neutral party. Boats over 32 feet, Florida deals first. Fee: 1.5% of the sale price, $300 minimum, $3,000 maximum. Survey, taxes, and state or Coast Guard fees are separate.
+- [Yacht closing and escrow for private sales](https://seayachts.net/closing): for a buyer and seller who already agreed on a price. Sea Yachts holds the money in its escrow trust account, arranges any loan payoff, prepares the paperwork and closes for both sides as a neutral party. Boats over 32 feet, Florida deals first. Fee: 1.5% of the sale price, $300 minimum, $3,000 maximum. The title and lien search is done by an outside company and is separate, as are the survey, taxes, and state or Coast Guard fees.
 - [Buyer representation](https://seayachts.net/buyer-representation): a broker who works only for the buyer.
 - [Selling a yacht](https://seayachts.net/selling): valuation, marketing and sale. Yachts from $150,000.
 - [Exports](https://seayachts.net/exports): buying a Florida yacht from overseas.
