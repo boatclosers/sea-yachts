@@ -430,6 +430,7 @@
     <ul>
       <li><a href="/buyer-representation">Buying</a></li>
       <li><a href="/selling">Selling</a></li>
+      <li><a href="/closing">Closings</a></li>
       <li><a href="/articles">Articles</a></li>
       <li><a href="/exports">Exports</a></li>
       <li><a href="#deals">Good-value deals</a></li>
@@ -618,6 +619,7 @@
             <option value="deal">Ask about one of your good-value deals</option>
             <option value="export">Buy from overseas and export</option>
             <option value="sell">Sell my yacht</option>
+            <option value="closing">Close a private sale</option>
             <option value="other">Something else</option>
           </select>
         </div>
@@ -658,17 +660,27 @@
           </div>
 
           <!-- Selling -->
-          <div class="field full" data-for="sell" style="order:-1">
-            <label for="f-boat">Your yacht</label>
+          <div class="field full" data-for="sell closing" style="order:-1">
+            <label for="f-boat" id="f-boat-label">Your yacht</label>
             <input id="f-boat" name="your_yacht" placeholder="Year, builder, model, length" data-required>
           </div>
-          <div class="field" data-for="sell" style="order:-1">
+          <div class="field" data-for="sell closing" style="order:-1">
             <label for="f-where">Where is she now?</label>
             <input id="f-where" name="yacht_location" placeholder="City or marina">
           </div>
           <div class="field" data-for="sell" style="order:-1">
             <label for="f-value">Expected price</label>
             <select id="f-value" name="expected_price"><option>$150K to $250K</option><option>$250K to $500K</option><option>$500K to $1M</option><option>$1M to $3M</option><option>$3M and up</option><option>Not sure, I'd like a valuation</option></select>
+          </div>
+
+          <!-- Closing a private sale. Sent inside the message, so the database needs no new columns. -->
+          <div class="field" data-for="closing" style="order:-1">
+            <label for="f-agreed">Agreed price</label>
+            <input id="f-agreed" name="agreed_price" inputmode="numeric" placeholder="$120,000" data-required>
+          </div>
+          <div class="field" data-for="closing" style="order:-1">
+            <label for="f-side">You are the</label>
+            <select id="f-side" name="closing_side"><option>Buyer</option><option>Seller</option></select>
           </div>
 
           <!-- Everyone -->
@@ -854,6 +866,7 @@
     deal:    ["Your question", "What would you like to know about this boat?", "Ask about this boat"],
     export:  ["Anything else I should know?", "How you'll use her, shipping timeline, questions about export", "Request consultation"],
     sell:    ["Anything else I should know?", "Engine hours, recent work, why you're selling", "Request a valuation"],
+    closing: ["Anything else I should know?", "Deposit, survey date, loan on the boat, when you want to close", "Start a closing"],
     other:   ["How can I help?", "", "Send message"]
   };
   function updateForm() {
@@ -870,6 +883,7 @@
     document.getElementById("f-msg").placeholder = copy[v][1];
     document.getElementById("f-msg").required = (v === "other" || v === "deal");
     document.getElementById("f-submit").textContent = copy[v][2];
+    document.getElementById("f-boat-label").textContent = v === "closing" ? "The boat" : "Your yacht";
   }
   topic.addEventListener("change", updateForm);
   (function () {
@@ -891,6 +905,11 @@
       var v = String(el.value || "").trim();
       if (v) data[el.name] = v;
     });
+    if (data.topic === "closing") {   /* arrives as "Something else" with the closing details on top */
+      data.topic = "other";
+      data.message = "CLOSING REQUEST. " + data.closing_side + ". Agreed price: " + data.agreed_price + "." + (data.message ? "\n\n" + data.message : "");
+      delete data.closing_side; delete data.agreed_price;
+    }
     var btn = document.getElementById("f-submit");
     var label = btn.textContent;
     btn.disabled = true; btn.textContent = "Sending...";
