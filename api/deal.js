@@ -59,7 +59,7 @@ ${head}
 <style>${CSS}</style></head><body>
 <header><div class="wrap"><a class="wordmark" href="/" style="display:inline-flex;align-items:center;gap:10px"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" style="flex:none"><circle cx="20" cy="20" r="18.5" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width=".8"/><path d="M20 3 L23 20 L20 37 L17 20 Z" fill="currentColor"/><path d="M3 20 L20 17.5 L37 20 L20 22.5 Z" fill="currentColor" opacity=".45"/><circle cx="20" cy="20" r="2" fill="#8A4B2A"/></svg>Sea Yachts</a><a class="call" href="#" data-phone="call">Show phone</a></div></header>
 ${body}
-<footer><div class="wrap">&copy; ${new Date().getFullYear()} Sea Yachts LLC. Licensed and bonded Florida yacht brokerage. Garry Chupurdy Jr., Yacht Broker, License EBK 7110.</div></footer>
+<footer><div class="wrap">&copy; ${new Date().getFullYear()} Sea Yachts LLC. Licensed and bonded Florida yacht brokerage. Garry Chupurdy Jr., Yacht Broker, <a style="text-decoration:underline" href="https://www.myfloridalicense.com/LicenseDetail.asp?SID=&amp;id=cca59c1310fbead10e2a316065d2c544" target="_blank" rel="noopener">License EBK 7110</a>.</div></footer>
 </body></html>`;
 }
 
@@ -142,7 +142,7 @@ module.exports = async (req, res) => {
   <p>Sea Yachts is not the listing broker for this yacht. Listing details, pricing, availability and condition may change and should be independently verified with the listing broker.</p>
   <p>If you're interested in this boat, I can represent you as the buyer's broker and work with the listing broker on your behalf.</p>
 </div>
-<div class="about"><img src="/images/garry.jpg" alt="Garry Chupurdy Jr."><p><b>Garry Chupurdy Jr.</b> Licensed captain since 1998 and yacht broker since 2008. <a class="textlink" href="/#qualifications">More about me</a> &middot; <a class="textlink" href="/#deals">More good-value deals</a></p></div>
+<div class="about"><img src="/images/garry.jpg" alt="Garry Chupurdy Jr."><p><b>Garry Chupurdy Jr.</b> Licensed captain since 1998, licensed in yacht sales since 2008, primary broker since 2013. <a class="textlink" href="/#qualifications">More about me</a> &middot; <a class="textlink" href="/#deals">More good-value deals</a></p></div>
 </main>
 <dialog class="leave" id="leave" aria-labelledby="leave-h"><div class="leave-in">
   <h3 id="leave-h">You&rsquo;re leaving Sea Yachts</h3>
