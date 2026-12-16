@@ -9,5 +9,11 @@
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/indexnow",
+      "schedule": "23 13 * * 1"
+    }
   ]
 }
