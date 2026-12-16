@@ -49,6 +49,7 @@ h2{max-width:20ch}
 .hero h1{font-size:clamp(2.9rem,6vw,5.2rem);line-height:.98;margin-bottom:20px}
 .hero .lead{color:var(--ink);max-width:36ch;margin-bottom:30px}
 .hero figure{margin:0;position:relative;min-height:100%}.hero figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.hero figcaption{position:absolute;left:0;bottom:0;background:var(--white);padding:14px 20px 14px 18px;line-height:1.45;font-size:.98rem}.hero figcaption b{display:block;font:400 1.3rem/1.25 var(--serif);margin-bottom:2px}
 .quote{background:var(--white);border:1px solid var(--rule);padding:22px 24px 24px;max-width:470px}
 .quote label{display:block;font-weight:600;margin-bottom:8px}
 .quote input{width:100%;font:500 1.35rem var(--sans);padding:12px 14px;border:1px solid #8A979F;background:var(--white);color:var(--ink);border-radius:0}
@@ -86,7 +87,8 @@ h2{max-width:20ch}
 .end{background:var(--shoal);border:0!important}.end .actions{margin-top:8px}
 @media(max-width:860px){
 .hero .in{display:flex;flex-direction:column-reverse;min-height:0}.hero figure{min-height:0;height:min(64vw,300px)}.hero figure img{object-position:50% 16%}
-.hero .txt{padding:30px 22px 44px;align-self:stretch}.hero h1{font-size:clamp(2.7rem,12.4vw,3.6rem)}.hero .lead{margin-bottom:24px}
+.hero figure{height:auto}.hero figure img{position:static;height:min(64vw,300px);display:block}.hero figcaption{position:static;padding:14px 22px 0;background:none;font-size:.95rem}.hero figcaption b{font-size:1.2rem}
+.hero .txt{padding:22px 22px 44px;align-self:stretch}.hero h1{font-size:clamp(2.7rem,12.4vw,3.6rem)}.hero .lead{margin-bottom:24px}
 .chan{height:250px}.marks button{font-size:.95rem}.pair,.who .cols{grid-template-columns:1fr}.who .mine{columns:1}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -111,7 +113,7 @@ h2{max-width:20ch}
     </div>
     <p class="under">For boats over 32 feet. Rather talk first? <a class="textlink" href="#" data-phone="call" data-prefix="Call ">Show my number</a></p>
   </div>
-  <figure><img src="/images/garry.jpg" alt="Garry Chupurdy Jr., captain and yacht broker, at a marina" width="900" height="1108" fetchpriority="high"></figure>
+  <figure><img src="/images/garry.jpg" alt="Garry Chupurdy Jr., captain and yacht broker, at a marina" width="900" height="1108" fetchpriority="high"><figcaption><b>Garry Chupurdy Jr.</b>Licensed yacht broker since 2008<br>Licensed captain since 1998</figcaption></figure>
 </div></div>
 
 <section class="route" id="route">
