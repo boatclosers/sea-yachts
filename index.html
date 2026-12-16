@@ -353,6 +353,16 @@
   .steps p { margin: 0; color: var(--muted); }
 
   /* Questions */
+  /* Closings: fee box on chart blue */
+  .closings { background: #D3E9F2; }
+  .closings .faq-grid { grid-template-columns: 7fr 5fr; align-items: center; }
+  .quote { background: var(--white); border: 1px solid var(--rule); padding: 24px 26px 26px; }
+  .quote label { display: block; font-weight: 600; margin-bottom: 8px; }
+  .quote input { width: 100%; font: 500 1.35rem var(--sans); padding: 12px 14px; border: 1px solid #8A979F; background: var(--white); color: var(--ink); border-radius: 0; }
+  .quote .fee { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin: 16px 0 18px; }
+  .quote output { font-family: var(--serif); font-size: 2.9rem; line-height: 1; }
+  .quote .fee span { color: var(--muted); line-height: 1.35; }
+  .quote .btn { display: block; text-align: center; }
   .faq-grid { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(36px, 6vw, 90px); }
   .faq { border-top: 1px solid var(--ink); }
   .faq details { border-bottom: 1px solid var(--rule); }
@@ -416,7 +426,7 @@
     .record div + div { padding-left: 0; border-left: 0; border-top: 1px solid rgba(246,248,248,0.28); }
     .record div { padding: 18px 0 20px; }
     .fields { grid-template-columns: 1fr; }
-    .deals-top, .deal, .opinion .box, .overseas-grid, .faq-grid { grid-template-columns: 1fr; }
+    .deals-top, .deal, .opinion .box, .overseas-grid, .faq-grid, .closings .faq-grid { grid-template-columns: 1fr; }
     .take { padding: 22px 22px; }
   }
 </style>
@@ -583,12 +593,18 @@
   </section>
 
   <!-- CLOSINGS -->
-  <section id="closings">
+  <section id="closings" class="closings">
     <div class="wrap faq-grid">
-      <h2>Found your own buyer?</h2>
       <div>
-        <p class="lead muted">If you and the other side already agreed on a price, I can hold the money in escrow, go over the survey with you both and close the sale. Boats over 32 feet. 1.5% of the price, never less than $300 or more than $3,000.</p>
-        <p style="margin-top:26px"><a class="btn btn-navy" href="/closing">How a closing works</a></p>
+        <h2>Found your own buyer? I&rsquo;ll close it.</h2>
+        <p class="lead" style="margin-top:20px">I hold the money, go over the survey with you both, and get you to the handshake. For boats over 32 feet.</p>
+        <p><a class="textlink" href="/closing">See how a closing works</a></p>
+      </div>
+      <div class="quote">
+        <label for="c-price">What&rsquo;s the boat selling for?</label>
+        <input id="c-price" inputmode="numeric" autocomplete="off" value="$120,000">
+        <div class="fee"><output id="c-fee" for="c-price">$1,800</output><span>to close it.<br>1.5%, never over $3,000.</span></div>
+        <a class="btn btn-navy" id="c-start" href="#consult">Start a closing</a>
       </div>
     </div>
   </section>
@@ -900,8 +916,25 @@
   (function () {
     var q = new URLSearchParams(location.search), t = q.get("topic");
     if (t && copy[t]) { topic.value = t; window.__pendingDeal = q.get("deal"); }
+    var n = Number((q.get("price") || "").replace(/[^0-9]/g, "").slice(0, 9));   /* price typed on the closing page */
+    if (n) document.getElementById("f-agreed").value = "$" + n.toLocaleString("en-US");
   })();
   updateForm();
+  /* Closing fee box: 1.5% of the price, $300 minimum, $3,000 maximum */
+  (function () {
+    var p = document.getElementById("c-price"), fee = document.getElementById("c-fee"), n = 0;
+    var usd = function (v) { return "$" + Math.round(v).toLocaleString("en-US"); };
+    p.addEventListener("focus", function () { p.select(); });
+    p.addEventListener("input", function () {
+      n = Number(p.value.replace(/[^0-9]/g, "").slice(0, 9));
+      p.value = n ? usd(n) : "";
+      fee.textContent = n ? usd(Math.min(3000, Math.max(300, n * 0.015))) : "$300 to $3,000";
+    });
+    document.getElementById("c-start").addEventListener("click", function () {
+      topic.value = "closing"; updateForm();
+      if (n) document.getElementById("f-agreed").value = usd(n);
+    });
+  })();
   /* Send the form to the Sea Yachts database */
   var form = document.getElementById("inquiry");
   var statusEl = document.getElementById("f-status");
