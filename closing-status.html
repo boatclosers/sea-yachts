@@ -63,12 +63,20 @@ footer{background:var(--navy);color:rgba(251,251,249,.72);font-size:.88rem;paddi
 <main>
 <div class="hero"><div class="wrap"><p class="kicker" id="ref">Closing status</p><h1 id="boat">Looking up your closing</h1><p class="lead" id="note"></p></div></div>
 <section id="body" hidden><div class="wrap two"><div><h2>Where things stand</h2><div id="dates"></div><p style="color:var(--muted);margin-top:22px" id="upd"></p></div><ol class="steps track" id="track"></ol></div></section>
+<section id="dd" hidden><div class="wrap"><h2>Your due diligence</h2><p class="lead" id="dd-date"></p><div class="points">
+<div><h3>Buyer: start now</h3><p>Book your surveyor, the haul-out and an engine mechanic. Good ones fill up, and you&rsquo;ll want the report a few days before you decide.</p></div>
+<div><h3>Buyer: call your insurer and lender</h3><p>Ask what they need to see in the survey, so you don&rsquo;t pay for it twice.</p></div>
+<div><h3>Buyer: get a title search</h3><p>It shows who owns the boat and whether anyone is still owed money. Ask me for a documentation specialist.</p></div>
+<div><h3>Seller: get the boat ready</h3><p>Clean, fueled and running, with the lockers and bilges open. Have the title, service records and loan details to hand. You or your captain runs the sea trial.</p></div>
+<div><h3>When the report comes in</h3><p>Send it to me. I&rsquo;ll go over it with both of you and tell you what matters.</p></div>
+<div><h3>Then decide, in writing</h3><p>Accept, renegotiate or reject. If the buyer hasn&rsquo;t accepted in writing by the date, the deal ends and the deposit goes back, unless you both sign an extension first.</p></div>
+</div></div></section>
 <section class="cta"><div class="wrap two"><div><h2 style="color:var(--paper)">Before you send money</h2><p>Call me to confirm the wire instructions. I never change them by email. This page will never ask you for payment.</p></div><div><div class="actions" style="margin-top:0"><a class="tel" href="#" data-phone="call">Show phone</a></div></div></div></section>
 </main>
 <footer><div class="wrap">&copy; <span id="y"></span> Sea Yachts LLC. Licensed and bonded Florida yacht brokerage. <a href="/garry-chupurdy-jr">Garry Chupurdy Jr.</a>, Yacht Broker, License EBK 7119.</div></footer>
 <script>
 (function () {
-  var S = [["new", "File opened", "We have the details of your deal."], ["agreement", "Agreement", "You both sign the escrow and closing agreement."], ["deposit", "Deposit in trust", "The deposit is in the Sea Yachts trust account."], ["survey", "Survey and sea trial", "The buyer inspects the boat."], ["title", "Title and payoff", "The title search comes back and any loan payoff is arranged."], ["ready", "Ready to close", "Papers and money are lined up."], ["closed", "Closed", "The boat has changed hands."]];
+  var S = [["new", "File opened", "We have the details of your deal."], ["agreement", "Agreement", "You both sign the escrow and closing agreement."], ["deposit", "Deposit in trust", "The deposit is in the Sea Yachts trust account."], ["survey", "Due diligence", "The buyer has the boat checked, then decides in writing."], ["title", "Title and payoff", "The title search comes back and any loan payoff is arranged."], ["ready", "Ready to close", "Papers and money are lined up."], ["closed", "Closed", "The boat has changed hands."]];
   var $ = function (i) { return document.getElementById(i); };
   var day = function (d) { return new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); };
   function fail(t) { $("boat").textContent = "I can\u2019t find that closing"; $("note").textContent = t; }
@@ -82,6 +90,7 @@ footer{background:var(--navy);color:rgba(251,251,249,.72);font-size:.88rem;paddi
       $("upd").textContent = "Last updated " + new Date(d.updated_at).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" });
       [["survey_by", "Survey done by"], ["accept_by", "Buyer decides by"], ["closing_on", "Closing date"]].forEach(function (x) { if (d[x[0]]) { var p = document.createElement("p"), b = document.createElement("b"); b.textContent = day(d[x[0]]); p.append(x[1] + ": ", b); $("dates").append(p); } });
       $("body").hidden = false; if (d.stage === "cancelled") return;
+      if (["new", "agreement", "deposit", "survey"].indexOf(d.stage) >= 0) { $("dd").hidden = false; $("dd-date").textContent = d.accept_by ? "The buyer decides by " + day(d.accept_by) + "." : "Your decision date goes in the purchase agreement."; }
       var at = S.findIndex(function (s) { return s[0] === d.stage; });
       S.forEach(function (s, i) { var li = document.createElement("li"), w = document.createElement("div"), h = document.createElement("h3"), p = document.createElement("p"); var done = i < at || d.stage === "closed"; li.className = done ? "done" : i === at ? "now" : "next"; if (i === at) li.setAttribute("aria-current", "step"); h.textContent = s[1]; p.textContent = s[2]; w.append(h, p); li.append(w); $("track").append(li); });
     }).catch(function () { fail("Something went wrong loading this page. Try again in a minute, or call me."); });
