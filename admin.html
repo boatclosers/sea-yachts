@@ -125,6 +125,7 @@
     <nav id="nav" class="hidden">
       <button class="tab" id="tab-leads" aria-selected="true">Inquiries<span class="count hidden" id="new-count"></span></button>
       <button class="tab" id="tab-deals" aria-selected="false">Deals</button>
+      <a class="tab" href="/closing-desk" style="text-decoration:none">Closings</a>
       <button class="btn small light" id="logout" style="margin-left:10px">Sign out</button>
     </nav>
   </div>
@@ -298,6 +299,7 @@
             '<select data-status aria-label="Status">' +
               ['new','contacted','closed'].map(function (s) { return '<option value="' + s + '"' + (s === l.status ? ' selected' : '') + '>Mark ' + s + '</option>'; }).join("") +
             '</select>' +
+            (/^CLOSING REQUEST/.test(l.message || "") ? '<a class="btn small" href="/closing-desk?inquiry=' + l.id + '">Open a closing file</a>' : '') +
             '<button class="btn small danger" data-delete>Delete</button>' +
           '</div>' +
         '</div>' +

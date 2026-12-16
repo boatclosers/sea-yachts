@@ -1,0 +1,210 @@
+/* Sea Yachts closing desk. Private: every read and write is limited to Garry's
+   own sign-in by the database rules in db/closings.sql. Never store bank account
+   or wire numbers here. */
+(function () {
+  var sb = window.supabase.createClient("https://zpokavgizlkwukmonihj.supabase.co", "sb_publishable_MLFS-SAOVwE5asfMxpBL1Q_Ub7g5ly7");
+  var STAGES = [["new", "New"], ["agreement", "Agreement out"], ["deposit", "Deposit in trust"], ["survey", "Survey and sea trial"], ["title", "Title and payoff"], ["ready", "Ready to close"], ["closed", "Closed"], ["cancelled", "Cancelled"]];
+  var CHECKS = [
+    ["length", "Boat is over 32 feet"], ["ids", "Photo ID seen for buyer and seller, names match the title"],
+    ["agreement", "Escrow and closing agreement signed by both"], ["psa", "Purchase agreement signed by both"],
+    ["wirecall", "Wire instructions confirmed by phone with the sender"], ["deposit", "Deposit in the trust account within 3 working days of receipt"],
+    ["title", "Title or Coast Guard abstract reviewed"], ["liens", "Lien search done"], ["hin", "HIN on the hull matches the title"],
+    ["payoff", "Written payoff letter from the lender (if there's a loan)"], ["survey", "Survey and sea trial done"], ["accept", "Buyer's written acceptance of the boat"],
+    ["tax", "Sales tax collected, or exemption or waiver signed"], ["docs", "Bill of sale and title forms signed (notarized where needed)"],
+    ["funds", "All closing money cleared in trust"], ["statement", "Closing statement signed by both and by the broker"],
+    ["paid", "Payoff, seller and fees paid out; trust balance is zero"], ["filed", "Title or documentation filed, copies sent to both"]];
+  var TEXT = ["boat", "hin", "location", "buyer_name", "buyer_email", "buyer_phone", "buyer_address", "seller_name", "seller_email", "seller_phone", "seller_address", "lender", "customer_note", "notes"];
+  var NUM = ["length_ft", "price", "deposit", "payoff", "sales_tax", "other_fees", "fee_if_fails"], DATE = ["survey_by", "accept_by", "closing_on"];
+  var all = [], cur = null, money = [];
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var num = function (v) { return Number(String(v == null ? "" : v).replace(/[^0-9.]/g, "")) || 0; };
+  var usd = function (n) { return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
+  var day = function (d) { return d ? new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "Not set"; };
+  var label = function (s) { return (STAGES.find(function (x) { return x[0] === s; }) || ["", s])[1]; };
+  var cents = function (n) { return Math.round(n * 100) / 100; };
+
+  /* 1.5% of the price, $300 minimum, $3,000 maximum. Same as seayachts.net/closing. */
+  function fee(price) { return price ? cents(Math.min(3000, Math.max(300, price * 0.015))) : 0; }
+  function figures(c) {
+    var f = fee(num(c.price)), b = c.fee_payer === "buyer" ? f : c.fee_payer === "seller" ? 0 : cents(f / 2), s = cents(f - b);
+    var buyerTotal = cents(num(c.price) + num(c.sales_tax) + num(c.other_fees) + b);
+    return { fee: f, buyerFee: b, sellerFee: s, buyerTotal: buyerTotal, buyerOwes: cents(buyerTotal - num(c.deposit)), sellerNet: cents(num(c.price) - num(c.payoff) - s) };
+  }
+  function held() { return cents(money.reduce(function (t, m) { return m.voided_at ? t : t + (m.direction === "in" ? 1 : -1) * Number(m.amount); }, 0)); }
+
+  function view(v) { ["signin", "list", "file"].forEach(function (x) { $(x).classList.toggle("hidden", x !== v); }); window.scrollTo(0, 0); }
+
+  async function load() {
+    var r = await sb.from("closings").select("*").order("created_at", { ascending: false }).limit(500);
+    view("list");
+    if (r.error) {
+      $("rows").innerHTML = '<div class="setup"><h3>One setup step left</h3><p>The closing tables aren’t in the database yet, or this sign-in can’t see them. Run <b>db/closings.sql</b> in the Supabase SQL Editor once, then reload this page.</p><p class="hint">' + esc(r.error.message) + '</p></div>';
+      $("new").disabled = true; return false;
+    }
+    all = r.data; rows(); return true;
+  }
+  function rows() {
+    var f = $("filter").value, l = all.filter(function (c) { return f === "all" || (f === "open" ? c.stage !== "closed" && c.stage !== "cancelled" : c.stage === f); });
+    $("rows").innerHTML = l.length ? l.map(function (c) {
+      return '<article class="card"><div class="card-head" data-open="' + c.id + '" tabindex="0" role="button"><div><h3>' + esc(c.boat) + '</h3><div class="meta">' + esc(c.ref) + " · " + usd(num(c.price)) + " · " + esc(c.buyer_name || "Buyer not added") + " from " + esc(c.seller_name || "seller not added") + (c.closing_on ? " · closes " + day(c.closing_on) : "") + '</div></div><div><span class="pill">' + label(c.stage) + "</span></div></div></article>";
+    }).join("") : '<div class="empty">No closings here yet.</div>';
+  }
+
+  function field(k, l, span, type, ph) {
+    var v = cur[k]; if (NUM.indexOf(k) >= 0 && !Number(v)) v = "";
+    return '<div class="' + (span || "") + '"><label for="c-' + k + '">' + l + '</label>' + (type === "area" ? '<textarea id="c-' + k + '" style="min-height:84px" placeholder="' + (ph || "") + '">' + esc(v) + "</textarea>" : '<input id="c-' + k + '" type="' + (type || "text") + '"' + (NUM.indexOf(k) >= 0 ? ' inputmode="decimal"' : "") + ' value="' + esc(v) + '" placeholder="' + (ph || "") + '">') + "</div>";
+  }
+  function select(k, l, opts) { return '<div><label for="c-' + k + '">' + l + '</label><select id="c-' + k + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (cur[k] === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>"; }
+
+  function render() {
+    var saved = !!cur.id;
+    $("file").innerHTML =
+      '<div class="bar"><div><button class="btn small light" data-a="list">Back to all closings</button><h2 style="margin-top:14px">' + esc(cur.boat || "New closing") + '</h2><div class="muted">' + (saved ? esc(cur.ref) : "Not saved yet") + '</div></div></div>' +
+      '<form class="block" id="form" novalidate><h3>The deal</h3><div class="grid">' +
+      field("boat", "Boat (year, builder, model)", "span2") + field("length_ft", "Length (ft)") + select("stage", "Stage", STAGES) +
+      field("hin", "HIN or official number", "span2") + field("location", "Where is the boat?", "span2") +
+      "<h4>Buyer</h4>" + field("buyer_name", "Full name") + field("buyer_email", "Email", "", "email") + field("buyer_phone", "Phone", "", "tel") + field("buyer_address", "Address") +
+      "<h4>Seller</h4>" + field("seller_name", "Full name") + field("seller_email", "Email", "", "email") + field("seller_phone", "Phone", "", "tel") + field("seller_address", "Address") +
+      "<h4>Money</h4>" + field("price", "Agreed price ($)") + field("deposit", "Deposit ($)") + field("payoff", "Loan payoff ($)") + field("lender", "Lender") +
+      field("sales_tax", "Sales tax collected ($)") + field("other_fees", "Title and other buyer costs ($)") + select("fee_payer", "Who pays the closing fee?", [["split", "Split evenly"], ["buyer", "Buyer"], ["seller", "Seller"]]) + field("fee_if_fails", "Fee if the sale falls through ($)") +
+      "<h4>Dates</h4>" + field("survey_by", "Survey done by", "", "date") + field("accept_by", "Buyer accepts or rejects by", "", "date") + field("closing_on", "Closing date", "", "date") +
+      "<h4>Notes</h4>" + field("customer_note", "Message on the buyer and seller’s status page", "span2", "area", "e.g. Survey is booked for Tuesday.") + field("notes", "Private notes (only you see these)", "span2", "area", "Never put bank or wire numbers here.") +
+      '</div><div class="sum" id="sum"></div><div class="actions" style="margin-top:20px"><button class="btn" type="submit">Save</button><span class="msg" id="msg" role="status"></span></div></form>' +
+      (saved ? '<div class="block"><h3>Checklist</h3><div class="checks">' + CHECKS.map(function (k) { return '<label class="check"><input type="checkbox" data-check="' + k[0] + '"' + (cur.checklist && cur.checklist[k[0]] ? " checked" : "") + "><span>" + k[1] + "</span></label>"; }).join("") + "</div></div>" +
+        '<div class="block"><h3>Trust money log</h3><p class="hint" style="margin:0 0 12px">A record of what moved for this deal. It doesn’t move money, and it doesn’t replace your bank records or monthly trust reconciliation. Entries can’t be changed. If one is wrong, void it and add it again.</p><div id="money"></div></div>' +
+        '<div class="block"><h3>Papers</h3><p class="hint" style="margin:0 0 14px">These fill in from the deal above. Save first, then print or save as PDF. Have your attorney approve the agreement wording before you use it the first time.</p><div class="actions"><button class="btn light" data-doc="agreement">Escrow and closing agreement</button><button class="btn light" data-doc="receipt">Deposit receipt</button><button class="btn light" data-doc="statement">Closing statement</button></div></div>' +
+        '<div class="block"><h3>Buyer and seller status page</h3><p class="hint" style="margin:0 0 14px">Shows the stage, dates and your message. No names, prices or amounts. Send it only to the two of them.</p><div class="actions"><button class="btn light" data-a="copy">Copy the link</button><a class="btn light" href="' + esc(statusUrl()) + '" target="_blank" rel="noopener">See what they see</a><span class="msg ok" id="copied" role="status"></span></div></div>' : '<p class="muted">Save to open the checklist, money log, papers and status page.</p>');
+    sum(); if (saved) drawMoney(); view("file");
+  }
+  function statusUrl() { return location.origin + "/closing-status?c=" + (cur.token || ""); }
+  function read() {
+    var o = {};
+    TEXT.forEach(function (k) { o[k] = $("c-" + k).value.trim() || null; });
+    NUM.forEach(function (k) { var n = num($("c-" + k).value); o[k] = k === "length_ft" ? (n || null) : n; });
+    DATE.forEach(function (k) { o[k] = $("c-" + k).value || null; });
+    o.stage = $("c-stage").value; o.fee_payer = $("c-fee_payer").value;
+    return o;
+  }
+  function sum() {
+    var f = figures(read()), cell = function (l, v, w) { return '<div class="' + (w ? "warn" : "") + '"><b>' + v + "</b><span>" + l + "</span></div>"; };
+    $("sum").innerHTML = cell("Your closing fee", usd(f.fee)) + cell("Buyer still owes at closing", usd(f.buyerOwes), f.buyerOwes < 0) + cell("Seller receives", usd(f.sellerNet), f.sellerNet < 0) + (cur.id ? cell("In trust now", usd(held()), held() < 0) : "");
+  }
+  function drawMoney() {
+    $("money").innerHTML = (money.length ? '<table class="money"><thead><tr><th>Date</th><th>What</th><th class="hide-sm">Who</th><th class="num">In</th><th class="num">Out</th><th></th></tr></thead><tbody>' + money.map(function (m) {
+      return '<tr class="' + (m.voided_at ? "void" : "") + '"><td>' + esc(m.on_date) + "</td><td>" + esc(m.what) + '</td><td class="hide-sm">' + esc(m.party) + '</td><td class="num">' + (m.direction === "in" ? usd(Number(m.amount)) : "") + '</td><td class="num">' + (m.direction === "out" ? usd(Number(m.amount)) : "") + "</td><td>" + (m.voided_at ? "Void: " + esc(m.void_reason) : '<button class="btn small light" data-void="' + m.id + '">Void</button>') + "</td></tr>";
+    }).join("") + "</tbody></table>" : '<div class="empty">Nothing logged yet.</div>') +
+      '<form class="grid" id="mform" style="margin-top:8px"><div><label for="m-dir">In or out</label><select id="m-dir"><option value="in">Into trust</option><option value="out">Out of trust</option></select></div><div><label for="m-amt">Amount ($)</label><input id="m-amt" inputmode="decimal" required></div><div><label for="m-date">Date</label><input id="m-date" type="date" required></div><div><label for="m-party">From or to</label><input id="m-party" placeholder="Buyer, seller, lender" required></div><div class="span2"><label for="m-what">What for</label><input id="m-what" placeholder="Deposit, loan payoff, closing fee" required></div><div class="span2 actions" style="align-self:end;margin-top:0"><button class="btn" type="submit">Add entry</button><span class="msg" id="m-msg" role="status"></span></div></form>';
+    var d = new Date(); $("m-date").value = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  async function open(id) {
+    var c = all.find(function (x) { return x.id === id; }); if (!c) return;
+    var r = await sb.from("closing_money").select("*").eq("closing_id", id).order("on_date").order("created_at");
+    if (r.error) return alert("Could not load the money log. Try again.");
+    cur = c; money = r.data; render();
+  }
+  async function save() {
+    var o = read(), msg = $("msg"); msg.className = "msg";
+    if (!o.boat) { msg.textContent = "Add the boat first."; return; }
+    if (o.length_ft && o.length_ft <= 32 && !confirm("This boat is " + o.length_ft + " ft. You only close boats over 32 feet. Save anyway?")) return;
+    if (o.stage === "closed" && cur.id && held() !== 0 && !confirm("The log still shows " + usd(held()) + " in trust. Mark this closed anyway?")) return;
+    msg.textContent = "Saving..."; o.updated_at = new Date().toISOString();
+    var r = cur.id ? await sb.from("closings").update(o).eq("id", cur.id).select().single() : await sb.from("closings").insert(o).select().single();
+    if (r.error) { msg.textContent = "Could not save: " + r.error.message; return; }
+    var was = cur.id; cur = r.data; all = was ? all.map(function (x) { return x.id === cur.id ? cur : x; }) : [cur].concat(all);
+    if (!was) { money = []; history.replaceState(null, "", "/closing-desk"); }
+    render(); $("msg").className = "msg ok"; $("msg").textContent = "Saved.";
+  }
+
+  /* ---------- Printable papers ---------- */
+  var line = '<span class="ln"></span>';
+  function sign(names) { return '<div class="sg">' + names.map(function (n) { return "<div>" + line + "<small>" + esc(n[0]) + (n[1] ? ": " + esc(n[1]) : "") + "</small>" + line + "<small>Date</small></div>"; }).join("") + "</div>"; }
+  function tbl(r) { return "<table>" + r.map(function (x) { return "<tr" + (x[2] ? ' class="t"' : "") + "><td>" + esc(x[0]) + '</td><td class="n">' + esc(x[1]) + "</td></tr>"; }).join("") + "</table>"; }
+  var DOCS = {
+    agreement: function (c, f) {
+      var who = { buyer: "the Buyer", seller: "the Seller", split: "the Buyer and the Seller, half each" }[c.fee_payer];
+      return ["Escrow and Closing Agreement", tbl([["Boat", c.boat], ["HIN or official number", c.hin || "____________________"], ["Buyer", c.buyer_name || ""], ["Seller", c.seller_name || ""], ["Purchase price", usd(num(c.price))], ["Deposit", usd(num(c.deposit))], ["Survey completed by", day(c.survey_by)], ["Buyer accepts or rejects by", day(c.accept_by)], ["Closing date", day(c.closing_on)]]) +
+        "<ol>" + [
+          ["What Sea Yachts does.", "The Buyer and the Seller have agreed on this sale between themselves. They appoint Sea Yachts LLC (“Sea Yachts”), a licensed Florida yacht brokerage, License EBK 7119, to hold the sale money in escrow and to handle the closing under this agreement and their purchase agreement."],
+          ["Sea Yachts is neutral.", "Sea Yachts acts for the closing and not for either side. It does not negotiate price or terms, and does not give either side legal or tax advice. Each side may use its own attorney, broker or surveyor."],
+          ["Holding the money.", "Sea Yachts will place the deposit and any other sale money it receives in its escrow trust account within three working days of receipt, and will not mix it with its own money."],
+          ["Releasing the money.", "Sea Yachts releases the money only (a) at closing, as shown on a closing statement signed by the Buyer and the Seller; (b) to the Buyer, if the Buyer rejects the boat in writing by the date above or the purchase agreement otherwise requires the deposit to be returned; (c) on written instructions signed by both; or (d) as a court orders."],
+          ["If there is a disagreement.", "If the Buyer and the Seller disagree about the money, Sea Yachts will keep it in trust until both sign written instructions or a court decides. Sea Yachts may deposit the money with a court and ask it to decide."],
+          ["The fee.", "The closing fee is " + usd(f.fee) + " (1.5% of the purchase price, $300 minimum, $3,000 maximum), paid by " + who + " at closing. " + (num(c.fee_if_fails) ? "If the sale does not close, the fee is " + usd(num(c.fee_if_fails)) + "." : "If the sale does not close, no closing fee is due.")],
+          ["Not included.", "The fee does not cover the survey, haul-out, sales tax, state or Coast Guard fees, or a documentation agent. Any of these paid through Sea Yachts will be listed on the closing statement at cost."],
+          ["Title and loans.", "Sea Yachts will review the ownership documents and search for recorded liens. If money is owed on the boat, the lender is paid from the sale money at closing. Sea Yachts does not guarantee title or the condition or value of the boat."],
+          ["Wire safety.", "Before sending money, the sender will call Sea Yachts at the number published on seayachts.net to confirm the instructions. Sea Yachts does not change wire instructions by email."],
+          ["Disclosure.", "Sea Yachts LLC and BoatClosers, an online closing tool, have the same owner. They are separate services, and neither side is required to use either one."],
+          ["Governing law.", "Florida law governs this agreement. It may be signed in separate copies, and changes must be in writing and signed by the Buyer, the Seller and Sea Yachts."]
+        ].map(function (x) { return "<li><b>" + x[0] + "</b> " + x[1] + "</li>"; }).join("") + "</ol>" + sign([["Buyer", c.buyer_name], ["Seller", c.seller_name], ["Sea Yachts LLC", "Garry Chupurdy Jr., Broker"]])];
+    },
+    receipt: function (c) {
+      var dep = money.filter(function (m) { return m.direction === "in" && !m.voided_at; });
+      if (!dep.length) { alert("Log the deposit in the money log first."); return null; }
+      return ["Deposit Receipt", "<p>Sea Yachts LLC received the money below for the purchase of the <b>" + esc(c.boat) + "</b>" + (c.hin ? " (" + esc(c.hin) + ")" : "") + " by " + esc(c.buyer_name || "the Buyer") + " from " + esc(c.seller_name || "the Seller") + ". It is held in the Sea Yachts escrow trust account under the parties’ Escrow and Closing Agreement.</p>" +
+        tbl(dep.map(function (m) { return [day(m.on_date) + ", " + m.what + ", from " + m.party, usd(Number(m.amount))]; }).concat([["Total received", usd(cents(dep.reduce(function (t, m) { return t + Number(m.amount); }, 0))), 1]])) + sign([["Sea Yachts LLC", "Garry Chupurdy Jr., Broker"]])];
+    },
+    statement: function (c, f) {
+      if (!num(c.price)) { alert("Add the agreed price first."); return null; }
+      return ["Closing Statement", "<p><b>" + esc(c.boat) + "</b>" + (c.hin ? " (" + esc(c.hin) + ")" : "") + ". Closing date: " + day(c.closing_on) + ".</p>" +
+        "<h2>Buyer: " + esc(c.buyer_name || "") + "</h2>" + tbl([["Purchase price", usd(num(c.price))], ["Sales tax collected", usd(num(c.sales_tax))], ["Title and other costs", usd(num(c.other_fees))], ["Closing fee, Buyer’s share", usd(f.buyerFee)], ["Total", usd(f.buyerTotal), 1], ["Less deposit held in trust", "-" + usd(num(c.deposit))], ["Due from the Buyer", usd(f.buyerOwes), 1]]) +
+        "<h2>Seller: " + esc(c.seller_name || "") + "</h2>" + tbl([["Purchase price", usd(num(c.price))], ["Less loan payoff" + (c.lender ? " to " + c.lender : ""), "-" + usd(num(c.payoff))], ["Less closing fee, Seller’s share", "-" + usd(f.sellerFee)], ["Due to the Seller", usd(f.sellerNet), 1]]) +
+        "<p>The Buyer and the Seller approve this statement and direct Sea Yachts LLC to release the money it holds as shown.</p>" + sign([["Buyer", c.buyer_name], ["Seller", c.seller_name], ["Sea Yachts LLC", "Garry Chupurdy Jr., Broker"]])];
+    }
+  };
+  function print(kind) {
+    var d = DOCS[kind](cur, figures(cur)); if (!d) return;
+    var w = window.open("", "_blank"); if (!w) return alert("Your browser blocked the new window. Allow pop-ups for this site.");
+    w.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + esc(d[0] + " " + cur.ref) + '</title><style>body{font:11.5pt/1.5 Georgia,serif;color:#111;max-width:720px;margin:30px auto;padding:0 20px}h1{font-size:20pt;font-weight:400;margin:0 0 4px}h2{font-size:13pt;margin:22px 0 6px}.top{border-bottom:1px solid #111;padding-bottom:12px;margin-bottom:18px;font-size:10pt}table{width:100%;border-collapse:collapse;margin:10px 0 16px}td{padding:6px 0;border-bottom:1px solid #ccc;vertical-align:top}.n{text-align:right}.t td{font-weight:700;border-bottom:1px solid #111}ol{padding-left:22px}li{margin-bottom:9px}.sg{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px;margin-top:30px}.sg div{break-inside:avoid}.ln{display:block;border-bottom:1px solid #111;height:34px}small{font-size:9.5pt}button{font:500 12pt sans-serif;padding:9px 18px;margin-bottom:22px}@media print{button{display:none}body{margin:0}@page{margin:18mm}}</style></head><body><button onclick="print()">Print or save as PDF</button><div class="top"><h1>' + esc(d[0]) + "</h1>Sea Yachts LLC, licensed and bonded Florida yacht brokerage, License EBK 7119. File " + esc(cur.ref) + "</div>" + d[1] + "</body></html>");
+    w.document.close();
+  }
+
+  /* ---------- Clicks ---------- */
+  $("filter").addEventListener("change", rows);
+  $("new").addEventListener("click", function () { cur = { stage: "new", fee_payer: "split" }; money = []; render(); });
+  $("back").addEventListener("click", function () { if (!$("signin").classList.contains("hidden")) return; load(); });
+  $("rows").addEventListener("click", function (e) { var r = e.target.closest("[data-open]"); if (r) open(r.dataset.open); });
+  $("rows").addEventListener("keydown", function (e) { var r = e.target.closest("[data-open]"); if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(r.dataset.open); } });
+  $("file").addEventListener("input", function (e) { if (e.target.closest("#form")) sum(); });
+  $("file").addEventListener("change", async function (e) {
+    var k = e.target.dataset && e.target.dataset.check; if (!k) return;
+    var next = Object.assign({}, cur.checklist); if (e.target.checked) next[k] = new Date().toISOString(); else delete next[k];
+    var r = await sb.from("closings").update({ checklist: next }).eq("id", cur.id);
+    if (r.error) { e.target.checked = !e.target.checked; return alert("Could not save that tick. Try again."); }
+    cur.checklist = next;
+  });
+  $("file").addEventListener("click", async function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.a === "list") return load();
+    if (b.dataset.doc) return print(b.dataset.doc);
+    if (b.dataset.a === "copy") { try { await navigator.clipboard.writeText(statusUrl()); $("copied").textContent = "Copied."; } catch (x) { window.prompt("Copy this link:", statusUrl()); } return; }
+    if (b.dataset.void) {
+      var why = window.prompt("Why is this entry wrong?"); if (!why || !why.trim()) return;
+      var r = await sb.from("closing_money").update({ voided_at: new Date().toISOString(), void_reason: why.trim() }).eq("id", b.dataset.void);
+      if (r.error) return alert("Could not void it. Try again.");
+      money.forEach(function (m) { if (m.id === b.dataset.void) { m.voided_at = "x"; m.void_reason = why.trim(); } }); drawMoney(); sum();
+    }
+  });
+  $("file").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (e.target.id === "form") return save();
+    var o = { closing_id: cur.id, direction: $("m-dir").value, amount: num($("m-amt").value), on_date: $("m-date").value, party: $("m-party").value.trim(), what: $("m-what").value.trim() };
+    if (!o.amount || !o.on_date || !o.party || !o.what) { $("m-msg").textContent = "Fill in every box."; return; }
+    if (o.direction === "out" && o.amount > held()) { $("m-msg").textContent = "Only " + usd(held()) + " is in trust for this deal."; return; }
+    var r = await sb.from("closing_money").insert(o).select().single();
+    if (r.error) { $("m-msg").textContent = "Could not save: " + r.error.message; return; }
+    money.push(r.data); drawMoney(); sum();
+  });
+
+  (async function () {
+    var s = await sb.auth.getSession();
+    if (!s.data || !s.data.session) return view("signin");
+    if (!(await load())) return;
+    var q = new URLSearchParams(location.search).get("inquiry"); if (!q) return;
+    var r = await sb.from("inquiries").select("*").eq("id", q).single(); if (r.error) return;
+    var i = r.data, m = i.message || "", side = /CLOSING REQUEST\. Seller/.test(m) ? "seller" : "buyer", p = m.match(/Agreed price: ([^.\n]*)/);
+    cur = { stage: "new", fee_payer: "split", boat: i.your_yacht, location: i.yacht_location, price: num(p && p[1]), notes: m };
+    cur[side + "_name"] = i.name; cur[side + "_email"] = i.email; cur[side + "_phone"] = i.phone; money = []; render();
+  })();
+})();
