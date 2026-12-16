@@ -73,6 +73,9 @@ h2{max-width:20ch}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:20px clamp(32px,6vw,80px)}.pair b{display:block;margin-bottom:4px}.pair p{margin:0}
 .leg .next{margin-top:24px;background:none;border:0;border-bottom:1px solid var(--teak);padding:0 0 2px;font:500 1.0625rem var(--sans);color:var(--ink);cursor:pointer}.leg .next:hover{color:var(--teak)}
 .leg a.btn.next{background:var(--navy);color:var(--paper);border:0;padding:15px 26px}.leg a.btn.next:hover{background:var(--teak);color:var(--paper)}
+.ddg{display:grid;grid-template-columns:1fr 1fr;gap:36px clamp(32px,6vw,90px);margin-top:34px}.ddg h3{font-size:1.5rem;margin-bottom:12px}
+.ddg dl{margin:0}.ddg dt{font-weight:600;padding-top:13px;border-top:1px solid var(--rule)}.ddg dd{margin:2px 0 13px;color:var(--muted)}
+.ddg .date{background:var(--shoal);padding:20px 22px;margin:14px 0 0}.ddg .date b{display:block;font:400 1.4rem/1.25 var(--serif);margin-bottom:6px}
 .read .two{align-items:center}
 .sheet{background:var(--white);border:1px solid var(--rule);padding:8px clamp(20px,3vw,34px)}
 .sheet>div{padding:22px 0}.sheet>div+div{border-top:1px solid var(--rule)}
@@ -89,7 +92,7 @@ h2{max-width:20ch}
 .end{background:var(--shoal);border:0!important}.end .actions{margin-top:8px}
 @media(max-width:860px){
 .hero .in{grid-template-columns:1fr;gap:28px;padding-top:34px;padding-bottom:44px}.hero h1{font-size:clamp(2.7rem,12.4vw,3.6rem)}.hero .lead{margin-bottom:22px}.by img{width:68px;height:80px}
-.chan{height:250px}.marks button{font-size:.95rem}.pair,.who .cols{grid-template-columns:1fr}.who .mine{columns:1}.choice{grid-template-columns:1fr;gap:16px;margin:26px 0 36px}.also{columns:2;column-gap:20px}
+.chan{height:250px}.marks button{font-size:.95rem}.pair,.who .cols{grid-template-columns:1fr}.who .mine{columns:1}.ddg{grid-template-columns:1fr}.choice{grid-template-columns:1fr;gap:16px;margin:26px 0 36px}.also{columns:2;column-gap:20px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -135,10 +138,28 @@ h2{max-width:20ch}
   <div class="legs"><div class="wrap">
     <div class="leg" data-mark="Sign"><h3>Sign the purchase agreement</h3><div class="pair"><p><b>You</b>Buyer and seller both sign, and now you have a contract. It locks in the price, the deposit, the survey dates, and how the buyer can back out.</p><p><b>Me</b>I prepare it for you, with a short escrow agreement that spells out my fee, what I hold and when it&rsquo;s released.</p></div></div>
     <div class="leg" data-mark="Deposit"><h3>The deposit goes in trust</h3><div class="pair"><p><b>You</b>Call me to confirm the wire details, then send it. I never change them by email.</p><p><b>Me</b>I hold it in the Sea Yachts trust account. The seller doesn&rsquo;t get it until closing.</p></div></div>
-    <div class="leg" data-mark="Survey"><h3>Survey and title search</h3><div class="pair"><p><b>You</b>The buyer has the boat surveyed, gets a title search, then accepts, renegotiates or rejects the boat in writing.</p><p><b>Me</b>I go over the findings with you both, and that&rsquo;s included. Can&rsquo;t make it there? I&rsquo;ll go and be your eyes on the boat: $500 anywhere in Florida.</p></div></div>
+    <div class="leg" data-mark="Due diligence"><h3>Due diligence</h3><div class="pair"><p><b>You</b>The buyer checks the boat: survey, engines, sea trial, title and insurance. Then the buyer accepts, renegotiates or rejects in writing, by the date you both agreed.</p><p><b>Me</b>I brief you both before it starts, keep you on schedule, and go over the findings with you. Can&rsquo;t make it to the survey? I&rsquo;ll be your eyes there: $500 anywhere in Florida.</p></div></div>
     <div class="leg" data-mark="Close"><h3>Hand over the keys</h3><div class="pair"><p><b>You</b>Sign, shake hands and take the boat, or the money.</p><p><b>Me</b>I pay everyone the way you agreed, including any loan on the boat, and send you both the final numbers.</p></div></div>
   </div></div>
 </section>
+
+<section class="dd"><div class="wrap">
+  <h2>Due diligence is when you find out what you&rsquo;re buying.</h2>
+  <p>It runs from the day you both sign to the date the buyer has to decide. I brief both of you before it starts, so nobody misses a step.</p>
+  <div class="ddg">
+    <div><h3>What the buyer checks</h3>
+      <dl><dt>Hull and systems</dt><dd>Hire your own surveyor and haul the boat, so the bottom gets checked too.</dd>
+      <dt>Engines</dt><dd>Have a mechanic go through them. Oil samples show wear you can&rsquo;t see.</dd>
+      <dt>Sea trial</dt><dd>Run her up to full power and try everything aboard.</dd>
+      <dt>Title and loans</dt><dd>Find out who really owns her, and whether anyone is still owed money.</dd>
+      <dt>Insurance and financing</dt><dd>Call early. Insurers and lenders often want to see the survey first.</dd></dl></div>
+    <div><h3>What the seller gets ready</h3>
+      <dl><dt>The boat</dt><dd>Clean, fueled and running, with every locker and bilge open to look at.</dd>
+      <dt>The papers</dt><dd>Title, registration, service records and any loan details.</dd>
+      <dt>The sea trial</dt><dd>You or your captain runs the boat, with your insurance still in force.</dd></dl>
+      <p class="date"><b>The one date that matters</b>If the buyer hasn&rsquo;t accepted in writing by the decision date, the deal ends and the deposit goes back. Need more time? You both sign an extension before then.</p></div>
+  </div>
+</div></section>
 
 <section class="read"><div class="wrap two">
   <div><h2>A survey can scare you. I&rsquo;ll tell you what it means.</h2><p>I&rsquo;ve run, fixed and refit boats for more than 25 years. You both get the same honest opinion.</p><p><b>Can&rsquo;t make it to the survey?</b> I&rsquo;ll be your eyes on the boat, $500 anywhere in Florida. Out of state, I&rsquo;ll quote it. I&rsquo;m a licensed captain, so I can handle the haul-out too. Ask me for a price.</p><p><b>Not sure the boat is worth a survey?</b> Ask me. If it fits, I&rsquo;ll give you a free code for <a class="textlink" href="https://myboatinspector.com">My Boat Inspector</a>, my app that walks you through the boat with your phone. It doesn&rsquo;t replace a survey, but it can tell you if one is worth paying for.</p></div>
