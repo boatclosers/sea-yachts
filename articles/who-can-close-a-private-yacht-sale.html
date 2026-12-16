@@ -53,6 +53,7 @@ footer{background:var(--navy);color:rgba(251,251,249,.72);font-size:.88rem;paddi
 .byline{display:flex;gap:14px;align-items:center;margin-top:26px;color:var(--muted);font-size:.95rem}.byline img{width:52px;height:52px;border-radius:50%;object-fit:cover}.byline a{border-bottom:1px solid var(--teak)}
 article .wrap{max-width:760px}article h2{font-size:clamp(1.5rem,2.8vw,2rem);margin:44px 0 14px}article p,article li{max-width:none}article ol,article ul{padding-left:1.2em}article li{margin-bottom:.5em}.note{background:var(--glass);padding:16px 20px;font-size:.95rem;color:var(--muted)}.alist{border-top:1px solid var(--ink)}.alist a{display:block;padding:22px 0;border-bottom:1px solid var(--rule)}.alist h3{font-size:1.35rem;margin:0 0 4px}.alist p{margin:0;color:var(--muted)}.alist a:hover h3{color:var(--teak)}
 .tbl{overflow-x:auto;margin:28px 0}.tbl table{width:100%;min-width:620px;border-collapse:collapse;font-size:1rem}.tbl th{text-align:left;font-size:.88rem;font-weight:600;border-bottom:1px solid var(--ink);padding:10px 16px 10px 0}.tbl td{vertical-align:top;border-bottom:1px solid var(--rule);padding:14px 16px 14px 0}
+@media(min-width:1000px){.cmp{width:960px;margin-left:calc((100% - 960px)/2)}}.cmp table{min-width:800px;font-size:.96rem}.cmp tbody th{font-size:.96rem;font-weight:600;vertical-align:top;border-bottom:1px solid var(--rule);padding:13px 14px 13px 0;position:sticky;left:0;background:var(--paper);min-width:112px;max-width:132px}.cmp td,.cmp thead th{padding:13px 12px}.cmp thead th:first-child{position:sticky;left:0;background:var(--paper)}.cmp .us{background:#D3E9F2}
 </style>
 <script src="/phone.js"></script>
 </head>
@@ -83,6 +84,24 @@ article .wrap{max-width:760px}article h2{font-size:clamp(1.5rem,2.8vw,2rem);marg
 <tr><td>Full-service broker</td><td>Often around 10% of the price</td><td>Sellers who still need a buyer</td></tr>
 </tbody></table></div>
 <p class="note">So you know where I stand: I own Sea Yachts, and I&rsquo;m the founder of BoatClosers. They are separate services. I&rsquo;ve tried to describe the others fairly, and you should check their sites for current prices.</p>
+<h2>What each one does for you</h2>
+<div class="tbl cmp"><table>
+<thead><tr><th></th><th class="us">Sea Yachts</th><th>CloseMyBoat</th><th>Full-service broker</th><th>BoatClosers</th><th>Escrow.com</th></tr></thead>
+<tbody>
+<tr><th scope="row">On a $120,000 boat</th><td class="us">$1,800</td><td>$1,800</td><td>About $12,000</td><td>$249, plus escrow</td><td>$2,280</td></tr>
+<tr><th scope="row">On a $250,000 boat</th><td class="us">$3,000</td><td>$3,000</td><td>About $25,000</td><td>$249, plus escrow</td><td>$3,800</td></tr>
+<tr><th scope="row">Finds the buyer</th><td class="us">No</td><td>No</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><th scope="row">A person runs the closing</th><td class="us">Yes</td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><th scope="row">Holds the money</th><td class="us">Yes</td><td>Yes, a law firm</td><td>Usually</td><td>No, you choose who</td><td>Yes</td></tr>
+<tr><th scope="row">Purchase agreement</th><td class="us">Yes</td><td>Not listed</td><td>Yes</td><td>You do it online</td><td>No</td></tr>
+<tr><th scope="row">Bill of sale</th><td class="us">Yes</td><td>Yes</td><td>Usually</td><td>You do it online</td><td>No</td></tr>
+<tr><th scope="row">Paying off a loan</th><td class="us">Yes</td><td>Not listed</td><td>Usually</td><td>Forms included</td><td>Extra</td></tr>
+<tr><th scope="row">Title and lien search</th><td class="us">Separate fee</td><td>Yes</td><td>Varies</td><td>You do it</td><td>No</td></tr>
+<tr><th scope="row">Coast Guard documentation</th><td class="us">Separate fee</td><td>Yes</td><td>Varies</td><td>Forms included</td><td>No</td></tr>
+<tr><th scope="row">Goes over the survey</th><td class="us">Yes</td><td>Not listed</td><td>Usually</td><td>No</td><td>No</td></tr>
+<tr><th scope="row">Attends the survey</th><td class="us">$500 in Florida</td><td>Not listed</td><td>Usually</td><td>No</td><td>No</td></tr>
+</tbody></table></div>
+<p class="note">&ldquo;Not listed&rdquo; means I couldn&rsquo;t find it on their site, so ask them. The broker column is typical practice at a 10% commission. Escrow.com&rsquo;s loan payoff is a service it lists for vehicles, so check that it covers your boat. Checked December 16, 2026.</p>
 <h2>What that looks like on a $120,000 boat</h2>
 <ul>
 <li><strong>BoatClosers:</strong> $249, plus an escrow company&rsquo;s fee if you use one. The two of you do the work.</li>
@@ -104,7 +123,8 @@ article .wrap{max-width:760px}article h2{font-size:clamp(1.5rem,2.8vw,2rem);marg
 <h2>Sources</h2>
 <ul>
 <li><a class="textlink" href="https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-61B-60-006">Florida rule 61B-60.006, escrow trust accounts for yacht brokers</a></li>
-<li><a class="textlink" href="https://closemyboat.com/pricing">CloseMyBoat pricing</a></li>
+<li><a class="textlink" href="https://closemyboat.com/pricing">CloseMyBoat pricing</a> and <a class="textlink" href="https://www.closemyboat.com/">services</a></li>
+<li><a class="textlink" href="https://www.escrow.com/fee-calculator">Escrow.com fees</a> and <a class="textlink" href="https://www.escrow.com/cars/essentials">loan payoff service</a></li>
 <li><a class="textlink" href="https://www.dockumented.com/">Dockumented</a></li>
 </ul>
 
