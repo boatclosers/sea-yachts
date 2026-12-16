@@ -60,7 +60,7 @@ h2{max-width:20ch}
 .chan svg.map{position:absolute;inset:0;width:100%;height:100%}
 .chan i{position:absolute;font:italic 400 .9rem var(--serif);color:#4F7485}
 .boat{position:absolute;left:0;top:0;width:54px;height:24px;margin:-12px 0 0 -27px;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(14,34,53,.28))}
-.marks{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);max-width:1100px;margin:0 auto}
+.marks{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);max-width:1100px;margin:0 auto}
 .marks button{position:relative;background:none;border:0;padding:0;font:600 1.02rem var(--sans);color:var(--ink);cursor:pointer}
 .marks button span{position:absolute;left:0;right:0;text-align:center}
 .marks button b{position:absolute;left:50%;width:34px;height:34px;margin-left:-17px;display:grid;place-items:center;color:#fff;font:600 1rem var(--sans);background:var(--green);transition:transform .2s}
@@ -115,7 +115,7 @@ h2{max-width:20ch}
 </div></div>
 
 <section class="route" id="route">
-  <div class="wrap"><h2>Five marks to the dock</h2><p class="intro">Tap a mark to see what you do and what I do.</p></div>
+  <div class="wrap"><h2>Four marks to the dock</h2><p class="intro">Tap a mark to see what you do and what I do.</p></div>
   <div class="chan" id="chan" hidden>
     <svg class="map" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 0H1000V30C930 44 890 14 800 20S640 40 560 22 380 8 300 20 120 44 0 26Z" fill="#DFC992"/>
@@ -124,13 +124,12 @@ h2{max-width:20ch}
       <g fill="none" stroke="#8DB3C4" stroke-width="1"><path vector-effect="non-scaling-stroke" d="M0 44C120 60 200 26 320 34S560 52 660 32 880 46 1000 50"/><path vector-effect="non-scaling-stroke" d="M0 168C120 154 220 170 340 170S560 174 680 164 900 148 1000 140"/></g>
       <path id="way" vector-effect="non-scaling-stroke" d="M0 118C60 118 60 112 100 108S240 84 300 88 440 120 500 116 640 80 700 84 840 106 900 100 980 92 1000 92" fill="none" stroke="#0E2235" stroke-width="2" stroke-dasharray="3 7"/>
     </svg>
-    <i aria-hidden="true" style="left:4%;top:38%">12</i><i aria-hidden="true" style="left:21%;top:66%">17</i><i aria-hidden="true" style="left:38%;top:33%">21</i><i aria-hidden="true" style="left:60%;top:65%">19</i><i aria-hidden="true" style="left:79%;top:34%">14</i><i aria-hidden="true" style="left:95%;top:58%">9</i>
+    <i aria-hidden="true" style="left:4%;top:38%">12</i><i aria-hidden="true" style="left:25%;top:66%">17</i><i aria-hidden="true" style="left:49%;top:36%">21</i><i aria-hidden="true" style="left:75%;top:64%">19</i><i aria-hidden="true" style="left:67%;top:27%">14</i><i aria-hidden="true" style="left:95%;top:58%">9</i>
     <div class="marks" role="tablist" aria-label="Steps in a closing"></div>
     <svg class="boat" id="boat" viewBox="0 0 54 24" aria-hidden="true"><path d="M2 4Q2 2 5 2H30Q44 3 52 12 44 21 30 22H5Q2 22 2 20Z" fill="#fff" stroke="#0E2235" stroke-width="1.6"/><path d="M15 6H29Q35 7 37 12 35 17 29 18H15Z" fill="#0E2235"/><path d="M5 5H11V19H5Z" fill="#8A4B2A"/></svg>
   </div>
   <div class="legs"><div class="wrap">
-    <div class="leg" data-mark="Talk"><h3>Tell me about the deal</h3><div class="pair"><p><b>You</b>Give me the boat, the price and who&rsquo;s involved.</p><p><b>Me</b>I tell you what it takes to close, and put the exact fee in writing.</p></div></div>
-    <div class="leg" data-mark="Sign"><h3>One agreement, both of you</h3><div class="pair"><p><b>You</b>Buyer and seller both sign it.</p><p><b>Me</b>I prepare the papers and spell out what I hold, when it&rsquo;s released, and what happens if the sale falls through.</p></div></div>
+    <div class="leg" data-mark="Sign"><h3>One agreement, both of you</h3><div class="pair"><p><b>You</b>Buyer and seller both sign it.</p><p><b>Me</b>I prepare the papers and spell out my fee, what I hold, when it&rsquo;s released, and what happens if the sale falls through.</p></div></div>
     <div class="leg" data-mark="Deposit"><h3>The deposit goes in trust</h3><div class="pair"><p><b>You</b>Call me to confirm the wire details, then send it. I never change them by email.</p><p><b>Me</b>I hold it in the Sea Yachts trust account. The seller doesn&rsquo;t get it until closing.</p></div></div>
     <div class="leg" data-mark="Survey"><h3>Survey and title search</h3><div class="pair"><p><b>You</b>The buyer has the boat surveyed, gets a title search and decides.</p><p><b>Me</b>I go over the findings with you both, and that&rsquo;s included. Want me at the survey? It&rsquo;s $500 anywhere in Florida. Out of state, I&rsquo;ll quote it.</p></div></div>
     <div class="leg" data-mark="Close"><h3>Hand over the keys</h3><div class="pair"><p><b>You</b>Sign, shake hands and take the boat, or the money.</p><p><b>Me</b>I pay everyone the way you agreed, including any loan on the boat, and send you both the final numbers.</p></div></div>
@@ -183,7 +182,7 @@ h2{max-width:20ch}
     document.querySelectorAll("[data-start]").forEach(function (a) { a.href = "/?topic=closing" + (n ? "&price=" + n : "") + "#consult"; });
   });
 })();
-/* The channel: tap a mark, the boat runs to it and that step opens. Without scripts, all five steps simply show. */
+/* The channel: tap a mark, the boat runs to it and that step opens. Without scripts, all the steps simply show. */
 (function () {
   var chan = document.getElementById("chan"), way = document.getElementById("way"), boat = document.getElementById("boat");
   var list = chan.querySelector(".marks"), legs = [].slice.call(document.querySelectorAll(".leg")), tabs = [], at = 0, pos = 0, raf = 0;
@@ -212,12 +211,12 @@ h2{max-width:20ch}
     var t = document.createElement("button"), name = leg.getAttribute("data-mark"); t.type = "button"; t.id = "mark" + (i + 1);
     t.setAttribute("role", "tab"); t.innerHTML = "<b aria-hidden='true'>" + (i + 1) + "</b><span>" + name + "</span>"; leg.id = "leg" + (i + 1); t.setAttribute("aria-controls", leg.id);
     leg.setAttribute("role", "tabpanel"); leg.setAttribute("aria-labelledby", t.id); t.onclick = function () { go(i); }; list.appendChild(t); tabs.push(t);
-    var n = document.createElement(i < 4 ? "button" : "a"); n.className = "next" + (i < 4 ? "" : " btn");
-    if (i < 4) { n.type = "button"; n.textContent = "Next: " + legs[i + 1].getAttribute("data-mark").toLowerCase(); n.onclick = function () { go(i + 1, true); }; }
+    var n = document.createElement(i < legs.length - 1 ? "button" : "a"); n.className = "next" + (i < legs.length - 1 ? "" : " btn");
+    if (i < legs.length - 1) { n.type = "button"; n.textContent = "Next: " + legs[i + 1].getAttribute("data-mark").toLowerCase(); n.onclick = function () { go(i + 1, true); }; }
     else { n.textContent = "Start a closing"; n.href = "/?topic=closing#consult"; n.setAttribute("data-start", ""); n.style.display = "inline-block"; }
     leg.firstElementChild.parentNode.appendChild(n);
   });
-  list.addEventListener("keydown", function (e) { var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); go((at + d + 5) % 5, true); } });
+  list.addEventListener("keydown", function (e) { var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); go((at + d + legs.length) % legs.length, true); } });
   go(0); cancelAnimationFrame(raf); place(); addEventListener("resize", place);
 })();
 document.getElementById("y").textContent=new Date().getFullYear();</script>
