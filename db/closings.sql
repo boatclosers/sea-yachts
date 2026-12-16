@@ -75,3 +75,24 @@ returns json language sql stable security definer set search_path = '' as $$
 $$;
 revoke all on function public.closing_status(text) from public;
 grant execute on function public.closing_status(text) to anon, authenticated;
+
+-- What the owner alerts read every hour. Gives back counts only: no names,
+-- boats, dates, file numbers or amounts, so it is safe without a sign-in.
+create or replace function public.closing_alerts()
+returns json language sql stable security definer set search_path = '' as $$
+  with t as (select (now() at time zone 'America/New_York')::date as today, date_trunc('hour', now()) as hr),
+  i as (select coalesce(message, '') like 'CLOSING REQUEST%' as closing, created_at, status from public.inquiries),
+  c as (select * from public.closings where stage not in ('closed', 'cancelled'))
+  select json_build_object(
+    'new_closing', (select count(*) from i, t where closing and created_at >= t.hr - interval '1 hour' and created_at < t.hr),
+    'new_other', (select count(*) from i, t where not closing and created_at >= t.hr - interval '1 hour' and created_at < t.hr),
+    'waiting_closing', (select count(*) from i where closing and status = 'new'),
+    'waiting_other', (select count(*) from i where not closing and status = 'new'),
+    'survey_soon', (select count(*) from c, t where stage in ('new','agreement','deposit','survey') and survey_by between t.today and t.today + 2),
+    'accept_soon', (select count(*) from c, t where stage in ('new','agreement','deposit','survey') and accept_by between t.today and t.today + 2),
+    'closing_soon', (select count(*) from c, t where closing_on between t.today and t.today + 3),
+    'overdue', (select count(*) from c, t where closing_on < t.today or (stage in ('new','agreement','deposit','survey') and (survey_by < t.today or accept_by < t.today))),
+    'stalled', (select count(*) from c where updated_at < now() - interval '7 days'))
+$$;
+revoke all on function public.closing_alerts() from public;
+grant execute on function public.closing_alerts() to anon, authenticated;
