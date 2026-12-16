@@ -68,7 +68,7 @@ footer{background:var(--navy);color:rgba(251,251,249,.72);font-size:.88rem;paddi
 <footer><div class="wrap">&copy; <span id="y"></span> Sea Yachts LLC. Licensed and bonded Florida yacht brokerage. <a href="/garry-chupurdy-jr">Garry Chupurdy Jr.</a>, Yacht Broker, License EBK 7119.</div></footer>
 <script>
 (function () {
-  var S = [["new", "File opened", "We have the details of your deal."], ["agreement", "Agreement", "You both sign the escrow and closing agreement."], ["deposit", "Deposit in trust", "The deposit is in the Sea Yachts trust account."], ["survey", "Survey and sea trial", "The buyer inspects the boat."], ["title", "Title and payoff", "Ownership, liens and any loan are taken care of."], ["ready", "Ready to close", "Papers and money are lined up."], ["closed", "Closed", "The boat has changed hands."]];
+  var S = [["new", "File opened", "We have the details of your deal."], ["agreement", "Agreement", "You both sign the escrow and closing agreement."], ["deposit", "Deposit in trust", "The deposit is in the Sea Yachts trust account."], ["survey", "Survey and sea trial", "The buyer inspects the boat."], ["title", "Title and payoff", "The title search comes back and any loan payoff is arranged."], ["ready", "Ready to close", "Papers and money are lined up."], ["closed", "Closed", "The boat has changed hands."]];
   var $ = function (i) { return document.getElementById(i); };
   var day = function (d) { return new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); };
   function fail(t) { $("boat").textContent = "I can\u2019t find that closing"; $("note").textContent = t; }

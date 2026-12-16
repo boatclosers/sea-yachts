@@ -8,7 +8,7 @@
     ["length", "Boat is over 32 feet"], ["ids", "Photo ID seen for buyer and seller, names match the title"],
     ["agreement", "Escrow and closing agreement signed by both"], ["psa", "Purchase agreement signed by both"],
     ["wirecall", "Wire instructions confirmed by phone with the sender"], ["deposit", "Deposit in the trust account within 3 working days of receipt"],
-    ["title", "Title or Coast Guard abstract reviewed"], ["liens", "Lien search done"], ["hin", "HIN on the hull matches the title"],
+    ["title", "Title and lien search ordered from an outside company"], ["liens", "Search results sent to both, or both waived it in writing"], ["hin", "HIN on the hull matches the title"],
     ["payoff", "Written payoff letter from the lender (if there's a loan)"], ["survey", "Survey and sea trial done"], ["accept", "Buyer's written acceptance of the boat"],
     ["tax", "Sales tax collected, or exemption or waiver signed"], ["docs", "Bill of sale and title forms signed (notarized where needed)"],
     ["funds", "All closing money cleared in trust"], ["statement", "Closing statement signed by both and by the broker"],
@@ -133,7 +133,7 @@
           ["If there is a disagreement.", "If the Buyer and the Seller disagree about the money, Sea Yachts will keep it in trust until both sign written instructions or a court decides. Sea Yachts may deposit the money with a court and ask it to decide."],
           ["The fee.", "The closing fee is " + usd(f.fee) + " (1.5% of the purchase price, $300 minimum, $3,000 maximum), paid by " + who + " at closing. " + (num(c.fee_if_fails) ? "If the sale does not close, the fee is " + usd(num(c.fee_if_fails)) + "." : "If the sale does not close, no closing fee is due.")],
           ["Not included.", "The fee does not cover the survey, haul-out, sales tax, state or Coast Guard fees, or a documentation agent. Any of these paid through Sea Yachts will be listed on the closing statement at cost."],
-          ["Title and loans.", "Sea Yachts will review the ownership documents and search for recorded liens. If money is owed on the boat, the lender is paid from the sale money at closing. Sea Yachts does not guarantee title or the condition or value of the boat."],
+          ["Title and loans.", "Sea Yachts does not search title. An outside title or documentation company will search the boat\u2019s ownership and recorded liens, at a price both sides approve first, and Sea Yachts will not release the money until both have the results or have waived the search in writing. If money is owed on the boat, the lender is paid from the sale money at closing. Sea Yachts does not guarantee title or the condition or value of the boat."],
           ["Wire safety.", "Before sending money, the sender will call Sea Yachts at the number published on seayachts.net to confirm the instructions. Sea Yachts does not change wire instructions by email."],
           ["Disclosure.", "Sea Yachts LLC and BoatClosers, an online closing tool, have the same owner. They are separate services, and neither side is required to use either one."],
           ["Governing law.", "Florida law governs this agreement. It may be signed in separate copies, and changes must be in writing and signed by the Buyer, the Seller and Sea Yachts."]
