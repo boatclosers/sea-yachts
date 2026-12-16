@@ -8,8 +8,8 @@
     ["length", "Boat is over 32 feet"], ["ids", "Photo ID seen for buyer and seller, names match the title"],
     ["agreement", "Escrow and closing agreement signed by both"], ["psa", "Purchase agreement signed by both"],
     ["wirecall", "Wire instructions confirmed by phone with the sender"], ["deposit", "Deposit in the trust account within 3 working days of receipt"],
-    ["title", "Documentation specialist hired, fee approved, title and lien search ordered"], ["liens", "Search results sent to both, or both waived it in writing"], ["hin", "HIN on the hull matches the title"],
-    ["payoff", "Written payoff letter from the lender (if there's a loan)"], ["survey", "Survey and sea trial done"], ["travel", "They asked you to travel outside Jupiter to Key West for the survey or haul-out (adds 0.5% to the fee)"], ["findings", "Survey findings gone over with both sides"], ["accept", "Buyer's written acceptance of the boat"],
+    ["title", "Title and lien search ordered from a documentation specialist (fee approved), or waived in writing"], ["liens", "Search results sent to both, or both waived it in writing"], ["hin", "HIN on the hull matches the title"],
+    ["payoff", "Written payoff letter from the lender (if there's a loan)"], ["survey", "Survey and sea trial done"], ["findings", "Survey findings gone over with both sides"], ["accept", "Buyer's written acceptance of the boat"],
     ["tax", "Sales tax collected, or exemption or waiver signed"], ["docs", "Bill of sale and title forms signed (notarized where needed)"],
     ["funds", "All closing money cleared in trust"], ["statement", "Closing statement signed by both and by the broker"],
     ["paid", "Payoff, seller and fees paid out; trust balance is zero"], ["filed", "Title or Coast Guard documentation filed by the specialist, copies sent to both"]];
@@ -25,13 +25,13 @@
   var cents = function (n) { return Math.round(n * 100) / 100; };
 
   /* 1.5% of the price, $300 minimum, $3,000 maximum. Same as seayachts.net/closing.
-     Travel outside Jupiter to Key West, only when they ask for it, adds 0.5% on top. It's the "travel" box in the checklist. */
-  function travelFee(price) { return cur && cur.checklist && cur.checklist.travel ? cents(price * 0.005) : 0; }
+     Attending the survey, only when they ask for it, is added on top: $500 in Florida, a quoted price elsewhere. Kept with the checklist. */
+  function surveyFee(c) { return num(c.checklist && c.checklist.survey_fee); }
   function fee(price) { return price ? cents(Math.min(3000, Math.max(300, price * 0.015))) : 0; }
   function figures(c) {
-    var t = travelFee(num(c.price)), f = cents(fee(num(c.price)) + t), b = c.fee_payer === "buyer" ? f : c.fee_payer === "seller" ? 0 : cents(f / 2), s = cents(f - b);
+    var t = surveyFee(c), f = cents(fee(num(c.price)) + t), b = c.fee_payer === "buyer" ? f : c.fee_payer === "seller" ? 0 : cents(f / 2), s = cents(f - b);
     var buyerTotal = cents(num(c.price) + num(c.sales_tax) + num(c.other_fees) + b);
-    return { fee: f, travel: t, buyerFee: b, sellerFee: s, buyerTotal: buyerTotal, buyerOwes: cents(buyerTotal - num(c.deposit)), sellerNet: cents(num(c.price) - num(c.payoff) - s) };
+    return { fee: f, base: cents(f - t), survey: t, buyerFee: b, sellerFee: s, buyerTotal: buyerTotal, buyerOwes: cents(buyerTotal - num(c.deposit)), sellerNet: cents(num(c.price) - num(c.payoff) - s) };
   }
   function held() { return cents(money.reduce(function (t, m) { return m.voided_at ? t : t + (m.direction === "in" ? 1 : -1) * Number(m.amount); }, 0)); }
 
@@ -70,6 +70,7 @@
       "<h4>Seller</h4>" + field("seller_name", "Full name") + field("seller_email", "Email", "", "email") + field("seller_phone", "Phone", "", "tel") + field("seller_address", "Address") +
       "<h4>Money</h4>" + field("price", "Agreed price ($)") + field("deposit", "Deposit ($)") + field("payoff", "Loan payoff ($)") + field("lender", "Lender") +
       field("sales_tax", "Sales tax collected ($)") + field("other_fees", "Title and other buyer costs ($)") + select("fee_payer", "Who pays the closing fee?", [["split", "Split evenly"], ["buyer", "Buyer"], ["seller", "Seller"]]) + field("fee_if_fails", "Fee if the sale falls through ($)") +
+      '<div><label for="c-survey_fee">You attending the survey ($)</label><input id="c-survey_fee" inputmode="decimal" placeholder="500 in Florida, or your quote" value="' + (surveyFee(cur) || "") + '"></div>' +
       "<h4>Dates</h4>" + field("survey_by", "Survey done by", "", "date") + field("accept_by", "Buyer accepts or rejects by", "", "date") + field("closing_on", "Closing date", "", "date") +
       "<h4>Notes</h4>" + field("customer_note", "Message on the buyer and seller’s status page", "span2", "area", "e.g. Survey is booked for Tuesday.") + field("notes", "Private notes (only you see these)", "span2", "area", "Never put bank or wire numbers here.") +
       '</div><div class="sum" id="sum"></div><div class="actions" style="margin-top:20px"><button class="btn" type="submit">Save</button><span class="msg" id="msg" role="status"></span></div></form>' +
@@ -86,11 +87,12 @@
     NUM.forEach(function (k) { var n = num($("c-" + k).value); o[k] = k === "length_ft" ? (n || null) : n; });
     DATE.forEach(function (k) { o[k] = $("c-" + k).value || null; });
     o.stage = $("c-stage").value; o.fee_payer = $("c-fee_payer").value;
+    o.checklist = Object.assign({}, cur.checklist); var sf = num($("c-survey_fee").value); if (sf) o.checklist.survey_fee = sf; else delete o.checklist.survey_fee;
     return o;
   }
   function sum() {
     var f = figures(read()), cell = function (l, v, w) { return '<div class="' + (w ? "warn" : "") + '"><b>' + v + "</b><span>" + l + "</span></div>"; };
-    $("sum").innerHTML = cell(f.travel ? "Your closing fee, with travel" : "Your closing fee", usd(f.fee)) + cell("Buyer still owes at closing", usd(f.buyerOwes), f.buyerOwes < 0) + cell("Seller receives", usd(f.sellerNet), f.sellerNet < 0) + (cur.id ? cell("In trust now", usd(held()), held() < 0) : "");
+    $("sum").innerHTML = cell(f.survey ? "Your fee, with survey attendance" : "Your closing fee", usd(f.fee)) + cell("Buyer still owes at closing", usd(f.buyerOwes), f.buyerOwes < 0) + cell("Seller receives", usd(f.sellerNet), f.sellerNet < 0) + (cur.id ? cell("In trust now", usd(held()), held() < 0) : "");
   }
   function drawMoney() {
     $("money").innerHTML = (money.length ? '<table class="money"><thead><tr><th>Date</th><th>What</th><th class="hide-sm">Who</th><th class="num">In</th><th class="num">Out</th><th></th></tr></thead><tbody>' + money.map(function (m) {
@@ -129,13 +131,14 @@
       return ["Escrow and Closing Agreement", tbl([["Boat", c.boat], ["HIN or official number", c.hin || "____________________"], ["Buyer", c.buyer_name || ""], ["Seller", c.seller_name || ""], ["Purchase price", usd(num(c.price))], ["Deposit", usd(num(c.deposit))], ["Survey completed by", day(c.survey_by)], ["Buyer accepts or rejects by", day(c.accept_by)], ["Closing date", day(c.closing_on)]]) +
         "<ol>" + [
           ["What Sea Yachts does.", "The Buyer and the Seller have agreed on this sale between themselves. They appoint Sea Yachts LLC (“Sea Yachts”), a licensed Florida yacht brokerage, License EBK 7119, to hold the sale money in escrow and to handle the closing under this agreement and their purchase agreement."],
-          ["Sea Yachts is neutral.", "Sea Yachts acts for the closing and not for either side. It does not negotiate price or terms for either side, and does not give legal or tax advice. If asked, it will go over the survey findings and give both sides its practical opinion of the boat, and will attend the survey or haul-out: at no extra charge from Jupiter to Key West, Florida, or for an added 0.5% of the purchase price anywhere else, agreed in writing first. That opinion is not a survey, an inspection or a guarantee, and each side decides for itself. Each side may use its own attorney, broker or surveyor."],
+          ["Sea Yachts is neutral.", "Sea Yachts acts for the closing and not for either side. It does not negotiate price or terms for either side, and does not give legal or tax advice. If asked, it will go over the survey findings and give both sides its practical opinion of the boat, at no extra charge. If asked, it will attend the survey for a flat $500 in Florida, or for a price agreed in writing first anywhere else. That opinion is not a survey, an inspection or a guarantee, and each side decides for itself. Each side may use its own attorney, broker or surveyor."],
           ["Holding the money.", "Sea Yachts will place the deposit and any other sale money it receives in its escrow trust account within three working days of receipt, and will not mix it with its own money."],
           ["Releasing the money.", "Sea Yachts releases the money only (a) at closing, as shown on a closing statement signed by the Buyer and the Seller; (b) to the Buyer, if the Buyer rejects the boat in writing by the date above or the purchase agreement otherwise requires the deposit to be returned; (c) on written instructions signed by both; or (d) as a court orders."],
           ["If there is a disagreement.", "If the Buyer and the Seller disagree about the money, Sea Yachts will keep it in trust until both sign written instructions or a court decides. Sea Yachts may deposit the money with a court and ask it to decide."],
-          ["The fee.", "The closing fee is " + usd(f.fee) + " (1.5% of the purchase price, $300 minimum, $3,000 maximum" + (f.travel ? ", plus " + usd(f.travel) + ", 0.5% of the purchase price, for travel the parties asked for" : "") + "), paid by " + who + " at closing. " + (num(c.fee_if_fails) ? "If the sale does not close, the fee is " + usd(num(c.fee_if_fails)) + "." : "If the sale does not close, no closing fee is due.")],
+          ["The fee.", "The closing fee is " + usd(f.base) + " (1.5% of the purchase price, $300 minimum, $3,000 maximum)" + (f.survey ? ", plus " + usd(f.survey) + " for attending the survey, which the parties asked for" : "") + ", paid by " + who + " at closing. " + (num(c.fee_if_fails) ? "If the sale does not close, the fee is " + usd(num(c.fee_if_fails)) + "." : "If the sale does not close, no closing fee is due.")],
           ["Not included.", "The fee does not cover the survey, haul-out, sales tax, state or Coast Guard fees, or a documentation agent. Any of these paid through Sea Yachts will be listed on the closing statement at cost."],
-          ["Title and loans.", "Sea Yachts does not search title. A documentation specialist will search the boat\u2019s ownership and recorded liens, for a separate fee that both sides approve first, and Sea Yachts will not release the money until both have the results or have waived the search in writing. If money is owed on the boat, the lender is paid from the sale money at closing. Sea Yachts does not guarantee title or the condition or value of the boat."],
+          ["The paperwork.", "Sea Yachts will prepare the purchase agreement, the bill of sale, the loan payoff paperwork and the other documents needed to close. If the parties hire a documentation specialist, the specialist will prepare the bill of sale and any Coast Guard documentation, for a separate fee that both sides approve first."],
+          ["Title and loans.", "Sea Yachts does not search title. The parties may hire a documentation specialist to search the boat\u2019s ownership and recorded liens, and Sea Yachts will not release the money until both have the results or have waived the search in writing. If money is owed on the boat, the lender is paid from the sale money at closing. Sea Yachts does not guarantee title or the condition or value of the boat."],
           ["Wire safety.", "Before sending money, the sender will call Sea Yachts at the number published on seayachts.net to confirm the instructions. Sea Yachts does not change wire instructions by email."],
           ["Disclosure.", "Sea Yachts LLC and BoatClosers, an online closing tool, have the same owner. They are separate services, and neither side is required to use either one."],
           ["Governing law.", "Florida law governs this agreement. It may be signed in separate copies, and changes must be in writing and signed by the Buyer, the Seller and Sea Yachts."]
@@ -150,8 +153,8 @@
     statement: function (c, f) {
       if (!num(c.price)) { alert("Add the agreed price first."); return null; }
       return ["Closing Statement", "<p><b>" + esc(c.boat) + "</b>" + (c.hin ? " (" + esc(c.hin) + ")" : "") + ". Closing date: " + day(c.closing_on) + ".</p>" +
-        "<h2>Buyer: " + esc(c.buyer_name || "") + "</h2>" + tbl([["Purchase price", usd(num(c.price))], ["Sales tax collected", usd(num(c.sales_tax))], ["Title and other costs", usd(num(c.other_fees))], ["Closing fee, Buyer’s share", usd(f.buyerFee)], ["Total", usd(f.buyerTotal), 1], ["Less deposit held in trust", "-" + usd(num(c.deposit))], ["Due from the Buyer", usd(f.buyerOwes), 1]]) +
-        "<h2>Seller: " + esc(c.seller_name || "") + "</h2>" + tbl([["Purchase price", usd(num(c.price))], ["Less loan payoff" + (c.lender ? " to " + c.lender : ""), "-" + usd(num(c.payoff))], ["Less closing fee, Seller’s share", "-" + usd(f.sellerFee)], ["Due to the Seller", usd(f.sellerNet), 1]]) +
+        "<h2>Buyer: " + esc(c.buyer_name || "") + "</h2>" + tbl([["Purchase price", usd(num(c.price))], ["Sales tax collected", usd(num(c.sales_tax))], ["Title and other costs", usd(num(c.other_fees))], [(f.survey ? "Closing and survey attendance fees" : "Closing fee") + ", Buyer’s share", usd(f.buyerFee)], ["Total", usd(f.buyerTotal), 1], ["Less deposit held in trust", "-" + usd(num(c.deposit))], ["Due from the Buyer", usd(f.buyerOwes), 1]]) +
+        "<h2>Seller: " + esc(c.seller_name || "") + "</h2>" + tbl([["Purchase price", usd(num(c.price))], ["Less loan payoff" + (c.lender ? " to " + c.lender : ""), "-" + usd(num(c.payoff))], [(f.survey ? "Less closing and survey attendance fees" : "Less closing fee") + ", Seller’s share", "-" + usd(f.sellerFee)], ["Due to the Seller", usd(f.sellerNet), 1]]) +
         "<p>The Buyer and the Seller approve this statement and direct Sea Yachts LLC to release the money it holds as shown.</p>" + sign([["Buyer", c.buyer_name], ["Seller", c.seller_name], ["Sea Yachts LLC", "Garry Chupurdy Jr., Broker"]])];
     }
   };
