@@ -5,7 +5,7 @@
   var sb = window.supabase.createClient("https://zpokavgizlkwukmonihj.supabase.co", "sb_publishable_MLFS-SAOVwE5asfMxpBL1Q_Ub7g5ly7");
   var STAGES = [["new", "New"], ["agreement", "Agreement out"], ["deposit", "Deposit in trust"], ["survey", "Due diligence"], ["title", "Title and payoff"], ["ready", "Ready to close"], ["closed", "Closed"], ["cancelled", "Cancelled"]];
   var CHECKS = [
-    ["length", "Boat is over 32 feet"], ["ids", "Photo ID seen for buyer and seller, names match the title"],
+    ["length", "Boat is over 32 feet"], ["ids", "Photo ID seen for buyer and seller, names match the title"], ["owners", "Every owner named on the title is listed and signing"],
     ["agreement", "Escrow and closing agreement signed by both"], ["psa", "Purchase agreement signed by both"],
     ["wirecall", "Wire instructions confirmed by phone with the sender"], ["deposit", "Deposit in the trust account within 3 working days of receipt"],
     ["title", "Title and lien search ordered from a documentation specialist (fee approved), or waived in writing"], ["liens", "Search results sent to both, or both waived it in writing"], ["hin", "HIN on the hull matches the title"],
@@ -27,6 +27,7 @@
   /* Amounts kept with the checklist, so the database needs no new columns. The credit comes off what the Buyer pays
      and what the Seller gets. The holdback is Seller money that stays in trust after closing until something is finished. */
   var EXTRA = [["survey_fee", "You at the survey or haul-out ($)", "500 for a Florida survey, or your quote"], ["credit", "Survey allowance or credit to buyer ($)", ""], ["holdback", "Held back from seller in trust ($)", "Until repairs or title are done"]];
+  var CO = [["co_buyer", "Second buyer, if any"], ["co_seller", "Second owner on the title, if any"]];
   /* 1.5% of the price, $300 minimum, $3,000 maximum. Same as seayachts.net/closing.
      Attending the survey, only when they ask for it, is separate: $500 in Florida, a quoted price elsewhere.
      It's paid before the survey, so it's never added to the closing figures. Kept with the checklist. */
@@ -71,8 +72,8 @@
       '<form class="block" id="form" novalidate><h3>The deal</h3><div class="grid">' +
       field("boat", "Boat (year, builder, model)", "span2") + field("length_ft", "Length (ft)") + select("stage", "Stage", STAGES) +
       field("hin", "HIN or official number", "span2") + field("location", "Where is the boat?", "span2") +
-      "<h4>Buyer</h4>" + field("buyer_name", "Full name") + field("buyer_email", "Email", "", "email") + field("buyer_phone", "Phone", "", "tel") + field("buyer_address", "Address") +
-      "<h4>Seller</h4>" + field("seller_name", "Full name") + field("seller_email", "Email", "", "email") + field("seller_phone", "Phone", "", "tel") + field("seller_address", "Address") +
+      "<h4>Buyer</h4>" + field("buyer_name", "Full name") + '<div><label for="c-co_buyer">' + CO[0][1] + '</label><input id="c-co_buyer" value="' + esc((cur.checklist && cur.checklist.co_buyer) || "") + '"></div>' + field("buyer_email", "Email", "", "email") + field("buyer_phone", "Phone", "", "tel") + field("buyer_address", "Address") +
+      "<h4>Seller</h4>" + field("seller_name", "Full name") + '<div><label for="c-co_seller">' + CO[1][1] + '</label><input id="c-co_seller" value="' + esc((cur.checklist && cur.checklist.co_seller) || "") + '"></div>' + field("seller_email", "Email", "", "email") + field("seller_phone", "Phone", "", "tel") + field("seller_address", "Address") +
       "<h4>Money</h4>" + field("price", "Agreed price ($)") + field("deposit", "Deposit ($)") + field("payoff", "Loan payoff ($)") + field("lender", "Lender") +
       field("sales_tax", "Sales tax collected ($)") + field("other_fees", "Title and other buyer costs ($)") + select("fee_payer", "Who pays the closing fee?", [["split", "Split evenly"], ["buyer", "Buyer"], ["seller", "Seller"]]) + field("fee_if_fails", "Fee if the sale falls through ($)") +
       EXTRA.map(function (x) { return '<div><label for="c-' + x[0] + '">' + x[1] + '</label><input id="c-' + x[0] + '" inputmode="decimal" placeholder="' + x[2] + '" value="' + (num(cur.checklist && cur.checklist[x[0]]) || "") + '"></div>'; }).join("") +
@@ -93,6 +94,7 @@
     DATE.forEach(function (k) { o[k] = $("c-" + k).value || null; });
     o.stage = $("c-stage").value; o.fee_payer = $("c-fee_payer").value;
     o.checklist = Object.assign({}, cur.checklist); EXTRA.forEach(function (x) { var n = num($("c-" + x[0]).value); if (n) o.checklist[x[0]] = n; else delete o.checklist[x[0]]; });
+    CO.forEach(function (x) { var t = $("c-" + x[0]).value.trim(); if (t) o.checklist[x[0]] = t; else delete o.checklist[x[0]]; });
     return o;
   }
   function sum() {
@@ -128,7 +130,8 @@
 
   /* ---------- Printable papers ---------- */
   var line = '<span class="ln"></span>';
-  function sign(names) { return '<div class="sg">' + names.map(function (n) { return "<div>" + line + "<small>" + esc(n[0]) + (n[1] ? ": " + esc(n[1]) : "") + "</small>" + line + "<small>Date</small></div>"; }).join("") + "</div>"; }
+  var SIGNERS = {};   /* "A and B" as printed, to each person who signs */
+  function sign(names) { names = names.reduce(function (a, n) { return a.concat((SIGNERS[n[1]] || [n[1]]).map(function (x) { return [n[0], x]; })); }, []); return '<div class="sg">' + names.map(function (n) { return "<div>" + line + "<small>" + esc(n[0]) + (n[1] ? ": " + esc(n[1]) : "") + "</small>" + line + "<small>Date</small></div>"; }).join("") + "</div>"; }
   function tbl(r) { return "<table>" + r.map(function (x) { return "<tr" + (x[2] ? ' class="t"' : "") + "><td>" + esc(x[0]) + '</td><td class="n">' + (x[1] && x[1].h ? x[1].h : esc(x[1])) + "</td></tr>"; }).join("") + "</table>"; }
   /* Blanks. B, X and T are boxes to fill in on the paper itself: a line, a tick box, a block of text.
      What's typed is kept with the closing under its key, so the same answer shows on every paper that uses it. */
@@ -216,8 +219,8 @@
     bill: function (c) {
       if (!num(c.price)) { alert("Add the agreed price first."); return null; }
       return ["Vessel Bill of Sale", "<p>For " + usd(num(c.price)) + ", received in full, " + party(c.seller_name, c.seller_address) + " (the “Seller”) sells and transfers to " + party(c.buyer_name, c.buyer_address) + " (the “Buyer”) all ownership of this boat:</p>" +
-        tbl([["Boat", c.boat], ["Boat’s name", H(B("boat_name"))], ["Length", num(c.length_ft) ? num(c.length_ft) + " ft" : BL], ["HIN", c.hin || BL], ["Coast Guard official number", H(B("official_no"))], ["State title and registration numbers", H(B("title_no"))], ["Engines", H(B("engines", 34))], ["Engine serial numbers", H(B("engine_serials", 34))], ["Type of propulsion", H(B("propulsion"))], ["Tender, trailer or other units", H(B("units", 34))], ["State where the boat is mainly used", H(B("use_state"))]]) +
-        "<p>The Seller owns the boat, sells it free of all loans, liens and claims, and will defend that ownership against anyone who claims otherwise. In every other way, the boat is sold as is, where is, with no warranty of condition or fitness for a purpose.</p>" + sign([["Seller", c.seller_name], ["Buyer", c.buyer_name]]) +
+        tbl([["Boat", c.boat], ["Boat’s name", H(B("boat_name"))], ["Length", num(c.length_ft) ? num(c.length_ft) + " ft" : BL], ["HIN", c.hin || BL], ["Coast Guard official number", H(B("official_no"))], ["State title and registration numbers", H(B("title_no"))], ["Engines", H(B("engines", 34))], ["Engine serial numbers", H(B("engine_serials", 34))], ["Type of propulsion", H(B("propulsion"))], ["State where the boat is mainly used", H(B("use_state"))]]) +
+        "<h2>Tender, trailer or other units in this sale</h2>" + tbl([1, 2].reduce(function (t, n) { return t.concat([["Unit " + n + ": year, make, model and type", H(B("unit" + n, 34))], ["Unit " + n + ": hull number or VIN", H(B("unit" + n + "_id", 24))], ["Unit " + n + ": share of the price", H(B("unit" + n + "_value", 14))]]); }, [])) + "<p>The Seller owns the boat and any units listed, sells them free of all loans, liens and claims, and will defend that ownership against anyone who claims otherwise. In every other way, they are sold as is, where is, with no warranty of condition or fitness for a purpose.</p>" + sign([["Seller", c.seller_name], ["Buyer", c.buyer_name]]) +
         '<div class="nt"><b>Notary, if your state or lender requires one</b><p>State of ' + BL + " County of " + BL + "</p><p>Acknowledged before me by ☐ physical presence or ☐ online notarization on " + BL + " by " + esc(c.seller_name || "the Seller") + ", who is personally known to me or produced " + BL + " as identification.</p><p>Notary public: " + BL + " Commission expires: " + BL + "</p></div>"];
     },
     payoff: function (c) {
@@ -254,7 +257,7 @@
     buyerst: function (c, f) {
       if (!num(c.price)) { alert("Add the agreed price first."); return null; }
       return ["Buyer Closing Statement", boatTbl(c, [["Buyer", c.buyer_name || BL], ["Address", c.buyer_address || BL], ["Seller", c.seller_name || BL]]) + "<h2>The money</h2>" +
-        tbl([["Purchase price", usd(num(c.price))]].concat(f.credit ? [["Less survey allowance or credit", "-" + usd(f.credit)]] : [], [["Sales tax collected", usd(num(c.sales_tax))], ["Title, registration, documentation and other costs", usd(num(c.other_fees))], ["Closing fee, Buyer’s share", usd(f.buyerFee)], ["Total", usd(f.buyerTotal), 1], ["Less deposit held in trust", "-" + usd(num(c.deposit))], ["Balance due from the Buyer", usd(f.buyerOwes), 1]])) +
+        tbl([["Purchase price", usd(num(c.price))]].concat(f.credit ? [["Less survey allowance or credit", "-" + usd(f.credit)]] : [], [["Sales tax collected", usd(num(c.sales_tax))], ["Title, registration, documentation and other costs", usd(num(c.other_fees))], ["Closing fee, Buyer’s share", usd(f.buyerFee)], ["Total", usd(f.buyerTotal), 1], ["Less deposit held in trust", "-" + usd(num(c.deposit))], ["Balance due from the Buyer", usd(f.buyerOwes), 1], ["Of that, coming from the Buyer’s lender", H(B("finance_amt", 14))]])) +
         "<h2>Notes</h2>" + T("buyerst_notes", 3) + "<p>The Buyer approves this statement and directs Sea Yachts LLC to pay out the Buyer’s money it holds as shown, once the closing is complete.</p>" + sign([["Buyer", c.buyer_name], ["Sea Yachts LLC", "Garry Chupurdy Jr., Broker"]])];
     },
     sellerst: function (c, f) {
@@ -303,7 +306,9 @@
   }
   function print(kind) {
     V = (cur.checklist && cur.checklist.papers) || {};
-    var d = DOCS[kind](cur, figures(cur)); if (!d) return;
+    var c = Object.assign({}, cur), k = cur.checklist || {}; SIGNERS = {};
+    [["buyer_name", "co_buyer"], ["seller_name", "co_seller"]].forEach(function (x) { if (c[x[0]] && k[x[1]]) { var both = c[x[0]] + " and " + k[x[1]]; SIGNERS[both] = [c[x[0]], k[x[1]]]; c[x[0]] = both; } });
+    var d = DOCS[kind](c, figures(c)); if (!d) return;
     var w = window.open("", "_blank"); if (!w) return alert("Your browser blocked the new window. Allow pop-ups for this site.");
     w.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + esc(d[0] + " " + cur.ref) + '</title><style>body{font:11.5pt/1.5 Georgia,serif;color:#111;max-width:720px;margin:30px auto;padding:0 20px}h1{font-size:20pt;font-weight:400;margin:0 0 4px}h2{font-size:13pt;margin:22px 0 6px}.top{border-bottom:1px solid #111;padding-bottom:12px;margin-bottom:18px;font-size:10pt}table{width:100%;border-collapse:collapse;margin:10px 0 16px}td{padding:6px 0;border-bottom:1px solid #ccc;vertical-align:top}.n{text-align:right}.t td{font-weight:700;border-bottom:1px solid #111}ol,ul{padding-left:22px}li{margin-bottom:9px}.sg{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px;margin-top:30px}.sg div{break-inside:avoid}.ln{display:block;border-bottom:1px solid #111;height:34px}small{font-size:9.5pt}.nt{border:1px solid #111;padding:10px 14px;margin-top:26px;break-inside:avoid;font-size:10.5pt}button{font:500 12pt sans-serif;padding:9px 18px;margin:0 14px 22px 0}#note{font:11pt sans-serif;color:#444}input.b,textarea{font:inherit;color:inherit;border:0;border-bottom:1px solid #111;border-radius:0;background:#EAF3F7;padding:1px 4px;max-width:100%;box-sizing:border-box}textarea{display:block;width:100%;border:1px solid #999;padding:8px 10px;margin:0 0 14px;resize:vertical;line-height:24px}input:focus,textarea:focus{outline:2px solid #8A4B2A}.n input.b{text-align:right}.x{margin-right:14px;white-space:nowrap}.x input{width:15px;height:15px;vertical-align:-2px;margin:0 3px 0 0}@media print{button,#note{display:none}input.b,textarea{background:none;outline:none!important;resize:none}body{margin:0}@page{margin:18mm}}</style></head><body><button onclick="print()">Print or save as PDF</button><span id="note" role="status">' + (kind === "wire" ? "Type your bank details once. They’re saved on this computer only, never on the website." : d[1].indexOf("data-k=") > 0 ? "Type in the blue boxes. It saves as you go." : "") + '</span><div class="top"><h1>' + esc(d[0]) + "</h1>Sea Yachts LLC, licensed and bonded Florida yacht brokerage, License EBK 7110. File " + esc(cur.ref) + "</div>" + d[1] + "</body></html>");
     w.document.close(); fill(w, keeper(cur.id));
