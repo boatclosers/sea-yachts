@@ -59,28 +59,20 @@ p{max-width:64ch;margin:0 0 16px}
 footer{background:var(--navy);color:rgba(251,251,249,.72);font-size:.88rem;padding:28px 0}
 @media(max-width:820px){.hero,.story,.chart{grid-template-columns:1fr}.numbers{grid-template-columns:repeat(2,1fr)}.roles{grid-template-columns:1fr}.roles div:nth-child(odd){border-right:0}.roles div:nth-child(even){padding-left:0}nav .menu{display:none}
 .tl:before{left:6px}.tl li{grid-template-columns:1fr;gap:2px;padding-left:30px}.tl li:after{left:1px}.facts li{grid-template-columns:1fr;gap:2px}}
-details#cvbox{border-top:1px solid var(--navy);margin-top:8px}
-details#cvbox summary{list-style:none;cursor:pointer;display:inline-block;margin-top:18px;padding:12px 20px;background:var(--navy);color:var(--paper);font-weight:600}
-details#cvbox summary::-webkit-details-marker{display:none}
-details#cvbox .close{display:none}details#cvbox[open] .open{display:none}details#cvbox[open] .close{display:inline}
-.cvbody{padding-top:26px;max-width:820px}.cvbody h3{font-size:1.5rem;margin:30px 0 10px;color:var(--navy)}
-.cvbody ul{padding-left:20px;margin:6px 0 0}.cvbody li{margin-bottom:4px}.cvbody ul.facts{padding-left:0}
-.cvjob{margin:0 0 20px}.cvh{display:flex;justify-content:space-between;gap:16px;align-items:baseline}.cvh span{color:var(--muted);white-space:nowrap;font-size:.95rem}
-.cvt{color:var(--teak);font-weight:600;margin-bottom:4px}.cvjob p{margin:0}.cvdl{margin-top:28px}
-@media(max-width:820px){.cvh{flex-direction:column;gap:0}}
+
 </style>
 <script src="/phone.js"></script>
 </head>
 <body>
 <div class="wrap">
-<nav><span class="name">Garry Chupurdy Jr.</span><span class="menu"><a href="#story">Story</a><a href="#career">Career</a><a href="#work">Work</a><a href="#cv" data-opencv>CV</a><a href="#articles">Articles</a><a href="#contact">Contact</a></span><a class="sy" href="https://seayachts.net/">Sea Yachts &rarr;</a></nav>
+<nav><span class="name">Garry Chupurdy Jr.</span><span class="menu"><a href="#story">Story</a><a href="#career">Career</a><a href="#work">Work</a><a href="/cv.pdf" target="_blank" rel="noopener">CV</a><a href="#articles">Articles</a><a href="#contact">Contact</a></span><a class="sy" href="https://seayachts.net/">Sea Yachts &rarr;</a></nav>
 <main>
   <div class="hero">
     <div>
       <p class="kicker">Captain &middot; Yacht broker &middot; Boatbuilder &middot; Lake Worth Beach, Florida</p>
       <h1>A life spent on boats.</h1>
       <p class="lead">Garry Chupurdy Jr. has built yachts, commanded them, managed them for their owners and sold them. More than 30 years in the marine industry, licensed captain since 1998 and Florida yacht broker since 2008.</p>
-      <a class="btn solid" href="#cv" data-opencv>View CV</a><a class="btn" href="/cv.pdf">Download CV</a><a class="btn" href="#contact">Get in touch</a>
+      <a class="btn solid" href="/cv.pdf" target="_blank" rel="noopener">View CV</a><a class="btn" href="#contact">Get in touch</a>
     </div>
     <img src="https://seayachts.net/images/garry.jpg" alt="Garry Chupurdy Jr., captain and Florida yacht broker" width="900" height="1108">
   </div>
@@ -128,36 +120,6 @@ details#cvbox .close{display:none}details#cvbox[open] .open{display:none}details
     </div>
   </section>
 
-  <section id="cv">
-    <h2>Curriculum Vitae</h2>
-    <p>Three decades on the water, in full. Open it here or download the PDF.</p>
-    <details id="cvbox">
-      <summary><span class="open">Read full CV</span><span class="close">Close CV</span></summary>
-      <div class="cvbody">
-        <h3>Profile</h3>
-        <p>More than 30 years in the marine industry, from the yard floor to ownership. Has built and repaired yachts, commanded them, managed them for owners, brokered their sale, and rebuilt boats on his own account. Founder of four marine companies, licensed captain since 1998 and principal broker since 2013.</p>
-        <h3>Career highlights</h3>
-        <ul><li><b>Founded four marine companies</b> in yacht refit, brokerage, boat investment and transaction software</li><li><b>Commanded more than 300 yacht deliveries</b> over about 30,000 nautical miles, with no insurance claims</li><li><b>Brokered more than 50 yachts</b> as a licensed Florida broker, including sales bound for Hong Kong and Turkey</li><li><b>Managed private yachts for eight years</b> for owners in the U.S. and Canada, running maintenance and budgets</li><li><b>Bought, rebuilt and resold more than 25 boats</b> on his own account</li><li><b>Created and launched a nationwide boat closing platform</b>, with 56 documents covering all 50 states</li></ul>
-        <h3>Leadership and ownership</h3>
-        <div class="cvjob"><div class="cvh"><b>Sea Yachts, Lake Worth Beach, Florida</b><span>2013 to present</span></div><div class="cvt">Owner and Principal Broker</div><p>Holds the brokerage license and is responsible for every transaction, from valuation to transfer of funds.</p><ul><li>Analyzes marine surveys with real-world building, repair and sea experience, and advises clients on which findings matter and what they mean for the deal</li><li>Negotiates on behalf of buyers and sellers and directs sea trials, contracts and escrow</li><li>Closes sales involving corporations, estates, foreign flags, lender payoffs and liens</li><li>Arranges export and ocean shipping, and sources yachts from dealers, lenders and off-market owners</li></ul></div>
-        <div class="cvjob"><div class="cvh"><b>Sea Investments, South Florida</b><span>2015 to present</span></div><div class="cvt">Owner</div><p>Acquires undervalued and distressed boats, from 13 to 60 feet, and returns them to market.</p><ul><li>Sets the purchase price, repair budget and exit price before committing capital</li><li>Directs and performs structural, mechanical, electrical and finish work, including rebuilds of sunken boats</li><li>Markets and sells finished boats directly to private buyers</li></ul></div>
-        <div class="cvjob"><div class="cvh"><b>BoatClosers</b><span>2026 to present</span></div><div class="cvt">Founder</div><p>Built a transaction platform for private boat sales nationwide, based on 18 years of yacht sales experience.</p><ul><li>Directs product, pricing, transaction documents, marketing and customer support</li><li>Expanded it into six products, covering inspection, listing, closing and ownership records</li></ul></div>
-        <h3>Command and yacht management</h3>
-        <div class="cvjob"><div class="cvh"><b>Private, corporate and charter yachts</b><span>1998 to present</span></div><div class="cvt">Captain</div><p>Full responsibility for vessel, guests, crew and budget, under power and sail.</p><ul><li>Served as private captain to influential clients, with complete discretion</li><li>Delivered yachts along the U.S. East Coast and through the Gulf, Bahamas and Caribbean</li><li>Diagnosed engine and fuel problems under way, and diverted when safety required it</li><li>Ran charter programs with back-to-back trips and large guest events</li><li>Set up maintenance, provisioning, inventory, accounting and reporting systems</li></ul></div>
-        <div class="cvjob"><div class="cvh"><b>Private yacht owners, U.S. and Canada</b><span>2011 to 2019</span></div><div class="cvt">Yacht Manager and Captain</div><p>Managed private yachts year-round for absentee owners, directing maintenance and contractors.</p><ul><li>Directed yard periods from first estimate to final account, and held contractors to price and scope</li><li>Oversaw engines, generators, electronics, safety systems, surveys and crew papers</li><li>Arranged insurance and prepared yachts for hurricanes to insurers&rsquo; requirements</li><li>Reported to owners with monthly accounts, and represented them when the yacht was sold</li></ul></div>
-        <h3>Earlier career</h3>
-        <div class="cvjob"><div class="cvh"><b>Palm Beach Power Boats and Yachts</b><span>2008 to 2013</span></div><div class="cvt">Miami Sales Manager, Yacht Broker and Captain</div><p>Sold and closed yachts for private clients, including trade-in, wholesale and bank-owned yachts.</p></div>
-        <div class="cvjob"><div class="cvh"><b>Allied Richard Bertram</b><span>2004 to 2008</span></div><div class="cvt">Delivery Captain</div><p>Captained yacht deliveries for a major dealership in Miami and Fort Lauderdale.</p></div>
-        <div class="cvjob"><div class="cvh"><b>Purdy Custom Boats</b><span>2001 to 2003</span></div><div class="cvt">Founder and Operator</div><p>Built a yacht refit and restoration company. Led sales, estimating, supplier negotiations, quality and schedule.</p></div>
-        <div class="cvjob"><div class="cvh"><b>Denison, Broward and Derecktor</b><span>1994 to 1998</span></div><div class="cvt">Yacht Construction and Repair</div><p>Learned yacht construction and repair in three major yards, and helped his father build a 78-foot catamaran.</p></div>
-        <h3>Areas of expertise</h3>
-        <ul class="facts"><li><span>Navigation</span><span>Trip and passage planning, weather, fuel and range, electronics, docking</span></li><li><span>Vessel operations</span><span>Crew, guest service, provisioning, safety, customs, maintenance, inventory, budgets</span></li><li><span>Yacht management</span><span>Refits, yard periods, contractors, insurance, hurricane preparation, reporting</span></li><li><span>Transactions</span><span>Survey analysis, valuation, negotiation, contracts, escrow, title, liens, export</span></li><li><span>Technical</span><span>Composites, coring, paint, diesel, electrical, plumbing, rigging, electronics</span></li><li><span>Business</span><span>Company formation, product strategy, budgets, marketing, dock real estate planning</span></li></ul>
-        <h3>Licenses</h3>
-        <ul class="facts"><li><span>Florida</span><span>Yacht and Ship Broker, EBK 7110. Licensed since 2008, principal broker since 2013</span></li><li><span>U.S. Coast Guard</span><span>Licensed since 1998. Master, inland; OUPV, near coastal. Renewal in preparation</span></li><li><span>Training</span><span>Master 100 Tons upgrade course, STCW 95, firefighting, sea survival, first aid</span></li></ul>
-        <p class="cvdl"><a class="btn solid" href="/cv.pdf">Download CV (PDF)</a></p>
-      </div>
-    </details>
-  </section>
 
   <section>
     <h2>Licenses</h2>
@@ -192,7 +154,7 @@ details#cvbox .close{display:none}details#cvbox[open] .open{display:none}details
     <p class="links">
       <a href="mailto:Garry@SeaYachts.net">Garry@SeaYachts.net</a>
       <a href="#" data-phone="call">Show phone</a>
-      <a href="#cv" data-opencv>CV</a><a href="/cv.pdf">CV (PDF)</a>
+      <a href="/cv.pdf" target="_blank" rel="noopener">CV</a>
       <a href="https://seayachts.net/">Sea Yachts</a>
       <a href="https://seayachts.net/garry-chupurdy-jr">Broker profile</a>
       <a href="https://www.linkedin.com/in/palmbchboats/">LinkedIn</a>
@@ -201,6 +163,6 @@ details#cvbox .close{display:none}details#cvbox[open] .open{display:none}details
 </main>
 </div>
 <footer><div class="wrap">&copy; <span id="y"></span> Garry Chupurdy Jr. Licensed Florida yacht broker, <a style="text-decoration:underline" href="https://www.myfloridalicense.com/LicenseDetail.asp?SID=&amp;id=cca59c1310fbead10e2a316065d2c544" target="_blank" rel="noopener">License EBK 7110</a>.</div></footer>
-<script>document.querySelectorAll("[data-opencv]").forEach(function(a){a.addEventListener("click",function(){document.getElementById("cvbox").open=true;});});if(location.hash==="#cv"){document.getElementById("cvbox").open=true;}document.getElementById("y").textContent=new Date().getFullYear();</script>
+<script>document.getElementById("y").textContent=new Date().getFullYear();</script>
 </body>
 </html>
