@@ -73,17 +73,28 @@ function notFound() {
   });
 }
 
+function busy() {
+  return page({
+    head: `<title>One moment | Sea Yachts</title>`,
+    body: `<main class="wrap"><h1 style="margin-top:42px">This page didn't load.</h1>
+<p style="color:var(--muted);max-width:60ch">Give it a minute and refresh. The connection hiccupped on our side.</p>
+<p><a class="btn" href="/#deals">See all deals</a></p></main>`,
+  });
+}
+
 module.exports = async (req, res) => {
   const s = String((req.query && req.query.slug) || "").toLowerCase();
   const key = s.slice(-6);
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   if (!/^[0-9a-f]{6}$/.test(key)) { res.statusCode = 404; return res.end(notFound()); }
 
-  let deals = [];
+  let deals = null;
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/deals?published=eq.true&select=*`, { headers: { apikey: SUPABASE_KEY } });
-    deals = r.ok ? await r.json() : [];
-  } catch (e) { deals = []; }
+    deals = r.ok ? await r.json() : null;
+  } catch (e) { deals = null; }
+  // The database didn't answer. Say "try again", not "this boat is gone", so search engines keep the page.
+  if (!deals) { res.statusCode = 503; res.setHeader("Retry-After", "300"); res.setHeader("Cache-Control", "no-store"); return res.end(busy()); }
   const d = deals.find((x) => String(x.id).slice(0, 6) === key);
   if (!d) { res.statusCode = 404; return res.end(notFound()); }
 
