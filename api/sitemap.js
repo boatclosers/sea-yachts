@@ -10,11 +10,13 @@ const slug = (d) => {
 };
 
 module.exports = async (req, res) => {
-  let deals = [];
+  let deals = null;
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/deals?published=eq.true&select=id,year,builder,model,updated_at`, { headers: { apikey: SUPABASE_KEY } });
-    deals = r.ok ? await r.json() : [];
-  } catch (e) { deals = []; }
+    deals = r.ok ? await r.json() : null;
+  } catch (e) { deals = null; }
+  // The database didn't answer: ask search engines to come back, so no short list is saved for a day.
+  if (!deals) { res.statusCode = 503; res.setHeader("Retry-After", "300"); res.setHeader("Cache-Control", "no-store"); return res.end(); }
   const pages = ["/", "/buyer-representation", "/selling", "/closing", "/exports", "/garry-chupurdy-jr", "/articles", "/articles/what-a-delivery-captain-checks-before-leaving-the-dock", "/articles/hurricane-plan-for-a-yacht-in-florida", "/articles/what-a-yacht-manager-does", "/articles/what-building-yachts-taught-me-about-buying-one", "/articles/who-can-close-a-private-yacht-sale", "/articles/will-a-yacht-broker-handle-the-paperwork-for-a-flat-fee", "/articles/yacht-escrow-florida-private-sale", "/articles/yacht-survey-accept-renegotiate-or-reject", "/articles/yacht-buyers-broker", "/articles/buying-a-yacht-in-florida-checklist", "/articles/florida-boat-sales-tax", "/articles/buying-a-yacht-from-overseas"];
   const urls = pages.map((p) => `<url><loc>${SITE}${p}</loc></url>`).concat(
     deals.map((d) => `<url><loc>${SITE}/deals/${slug(d)}</loc><lastmod>${new Date(d.updated_at).toISOString().slice(0, 10)}</lastmod></url>`)
